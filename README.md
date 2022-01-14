@@ -1,1 +1,1 @@
-# sdg_visualization_tool
+# SDG Visualization Tool

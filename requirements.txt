@@ -1,0 +1,9 @@
+notebook
+ipykernel
+numpy
+scipy
+matplotlib
+pandas
+xarray
+hypothesis
+tqdm

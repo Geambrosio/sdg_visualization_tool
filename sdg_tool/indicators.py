@@ -31,16 +31,16 @@ class Indicator:
     sdg_parameters: SdgParameters
     targets: list = field(default_factory=list)
 
-    def compute(self, ds):
+    def compute(self, data):
         # TODO: testar se required_variables estão disponíveis
-        result = self.equation(ds)
+        result = self.equation(data)
         result.attrs["long_name"] = self.name
         result.attrs["units"] = self.unit
         return result
 
-    def plot(self, ds):
+    def plot(self, data):
         fig, ax = plt.subplots()
-        self.compute(ds).sel(Region="World", Model="IMAGE 3.2").plot(
+        self.compute(data).sel(Region="World", Model="IMAGE 3.2").plot(
             x="Time", hue="Scenario", ax=ax
         )
         if self.targets:
@@ -75,16 +75,15 @@ class IndicatorListed(Indicator):
                 indicator.required_variables
             )
             if intersection:
-                return f"{name} | {intersection}"
-        return ""
+                print(f"{name} | {intersection}")
     
     @classmethod
-    def plot_all(cls, ds):
+    def plot_all(cls, data):
         for indicator in cls.instances.values():
-            indicator.plot(ds)
+            indicator.plot(data)
 
-def compute_food_price(ds):
-    return ds["Price|Agriculture|Non-Energy Crops|Index"].copy()
+def compute_food_price(data):
+    return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
 
 food_price_indicator = IndicatorListed(
     name="Food Price",
@@ -94,8 +93,8 @@ food_price_indicator = IndicatorListed(
     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
 )
 
-def compute_forest_area(ds):
-    return ds["Land Cover|Forest"].copy()
+def compute_forest_area(data):
+    return data["Land Cover|Forest"].copy()
 
 forest_area = IndicatorListed(
     name="Forest Area",
@@ -105,8 +104,8 @@ forest_area = IndicatorListed(
     sdg_parameters=SdgParameters(is_indicator=False, number="15.1.1"),
 )
 
-def compute_forest_area_share(ds):
-    return ds["Land Cover|Forest"] / ds["Land Cover"]
+def compute_forest_area_share(data):
+    return data["Land Cover|Forest"] / data["Land Cover"]
 
 forest_area_share = IndicatorListed(
     name="Forest Area Share",

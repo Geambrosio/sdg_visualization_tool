@@ -1,0 +1,23 @@
+# https://pint.readthedocs.io/en/stable/defining.html
+# https://github.com/hgrecco/pint/blob/master/pint/default_en.txt
+# https://github.com/IAMconsortium/units/blob/main/iam_units/data/definitions.txt
+
+# Mass
+
+Mt = 1e9 * kilogram
+
+# Area
+
+m2 = meter ** 2
+
+# Volume
+
+m3 = meter ** 3
+km3 = kilometer ** 3
+
+# Scale Converter
+
+fraction = [] = frac
+percent = 1e-2 frac = pct
+ppm = 1e-6 fraction
+ppb = 1e-9 fraction

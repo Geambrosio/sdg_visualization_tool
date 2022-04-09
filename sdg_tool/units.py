@@ -1,9 +1,13 @@
 from pathlib import Path
 
 import pint
-import iam_units
+# makes any calculation aware of their units. used for testing the code. (e.i. (Joules/sec) = Watts)
+# When we add a new indicator we also add its units. Any calculation afterwards can be used to test units.
+# speed must be distace by time. pint can also test it.
+import iam_units 
+# implement other units to pint
 
-map_unit_names = {
+map_unit_names = { # we needed new carachters, like % was interpreted as somethingn else
     "%": "percent",
     "US$": "USD_",
     "CO2-equiv": 'CO2e',
@@ -14,8 +18,8 @@ def _mapping_unit_names(text):
         text = text.replace(key, value)
     return text
 
-registry = iam_units.registry
-registry.load_definitions(str(Path(__file__).parent / "units.txt"))
-registry.preprocessors.append(_mapping_unit_names)
+registry = iam_units.registry # pint requires units to be registered to an object. We are taking all IAM units to the sdg_tool
+registry.load_definitions(str(Path(__file__).parent / "units.txt")) # add our own units
+registry.preprocessors.append(_mapping_unit_names) # e.i. make sure that every time it will transform % to percent
 
-pint.set_application_registry(registry)
+pint.set_application_registry(registry) # to work with xarray-pint

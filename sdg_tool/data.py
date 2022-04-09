@@ -8,19 +8,21 @@ import pandas as pd
 import xarray as xr
 
 
-class IoEngine(ABC):
-    @abstractmethod
+class IoEngine(ABC):  # later change to xarray-engine
+    @abstractmethod  # abstract class, iform how we expect that engine is. Only the method load matters here.
     def load(self, filenames: list) -> MutableMapping:
         pass
 
 
-class RTtoDataframe(IoEngine):
+class RTtoDataframe(IoEngine):  # load excel dataset to pandas dataframe (RTtoDataframe)
 
-    merge_function = partial(pd.concat)
+    merge_function = partial(pd.concat)  # pd.concat is used to merge data in pandas
     load_function = partial(pd.read_excel, sheet_name="data")
 
     def load(self, filenames: list) -> pd.DataFrame:
-        return self.merge_function((self._load_and_process(file) for file in filenames))
+        return self.merge_function(
+            (self._load_and_process(file) for file in filenames)
+        )  # for each of these files we cal load_and_process
 
     def _load_and_process(self, file: str) -> pd.DataFrame:
         return self._post_processing(self.load_function(file))
@@ -34,7 +36,9 @@ class RTtoDataframe(IoEngine):
         return df["value"]
 
 
-class RTtoDataset(RTtoDataframe):
+class RTtoDataset(
+    RTtoDataframe
+):  # load excel dataset to pandas dataframe (RTtoDataframe) and then to xarray dataset (RTtoDataset)
     """
     Read the data from one reporting tool file as xarray
     """
@@ -69,7 +73,7 @@ class RTtoDataset(RTtoDataframe):
         return units[0]
 
 
-@dataclass
+@dataclass  # get functionalities from dataclass (e.i, no need for self_filenames = filenames)
 class MultiData:
     """
     Use the class Data to read and compile multiple reporting tool files into one xarray Dataset
@@ -86,24 +90,48 @@ class MultiData:
         if self.indicators is None:
             self.indicators = dict()
 
-    def __contains__(self, key):
+    """
+    from here below, everything works as a dictionary
+    """
+
+    def __contains__(
+        self, key
+    ):  # check is the data contains one variable (use: "string" in data = False) protocol: in
         return key in self.data.keys()
 
-    def __delitem__(self, key):
+    def __delitem__(self, key):  # (use: del data["test"]) protocol: del
         del self.data[key]
 
-    def __getitem__(self, key):
+    def __getitem__(self, key):  # returns one item in the dataset. protocol: ["key"]
         return self.data[key]
 
-    def __iter__(self):
+    def __iter__(self):  # make the object iterable (for). protocol: for "key" in object
         return iter(self.data)
 
-    def __len__(self):
+    def __len__(self):  # protocol: len
         return len(self.data)
 
-    def __setitem__(self, key, value):
+    def __setitem__(
+        self, key, value
+    ):  # create a new item (key and value inside a dict). protocol: = (e.i: test_object["population"] = 0)
         self.data[key] = value
 
-    def search_var(self, pattern: str) -> list:
+    """
+    up to here, we made everything work as a dict. 
+    below here, are the personalized methods for our tool
+    """
+
+    def search_var(
+        self, pattern: str
+    ) -> list:  # search a variable (key) in the dataset
         if pattern is not None:
-            return fnmatch.filter(self, pattern)
+            return fnmatch.filter(
+                self, pattern
+            )  # fnmatch is more robust for searching, e.i can check a word in the begin of the variable name
+            """
+            * matches everything
+            ? matches any single character
+            [seq] matches any character in seq
+            [!seq] matches any character not in seq
+            """
+

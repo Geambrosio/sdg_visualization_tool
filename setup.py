@@ -34,6 +34,7 @@ setuptools.setup(
         "pandas>=1.1",
         "openpyxl>=3.0.9",
         "xarray>=0.16",
+        "dask",
         "iam-units==2021.11.12",
         "pint-xarray>=0.2.1",
         "tqdm>=4.62",

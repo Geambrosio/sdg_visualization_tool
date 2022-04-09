@@ -40,4 +40,9 @@ setuptools.setup(
     ],
     extras_require=extras_require,
     tests_require=["pytest"],
+    entry_points={
+        "xarray.backends": [
+            "reporting-tool=sdg_tool.data:ReportingToolsBackendEntrypoint"
+        ],
+    },
 )

@@ -1,2 +1,2 @@
-from .data import MultiData
+from .data import SdgData
 from .indicators import IndicatorListed

@@ -1,47 +1,22 @@
-import fnmatch
-from abc import ABC, abstractmethod
+from collections.abc import MutableMapping
 from dataclasses import dataclass, field
+from fnmatch import filter
 from functools import partial
+from os.path import splitext
 from typing import MutableMapping
 
-import pandas as pd
-import xarray as xr
+from pandas import read_excel
+from xarray.backends import BackendEntrypoint
+from xarray.backends.common import _normalize_path
 
 
-class IoEngine(ABC):
-    @abstractmethod
-    def load(self, filenames: list) -> MutableMapping:
-        pass
+class ReportingToolsBackendEntrypoint(BackendEntrypoint):
+    def open_dataset(self, filename_or_obj, drop_variables=None, read_function=None):
 
-
-class RTtoDataframe(IoEngine):
-
-    merge_function = partial(pd.concat)
-    load_function = partial(pd.read_excel, sheet_name="data")
-
-    def load(self, filenames: list) -> pd.DataFrame:
-        return self.merge_function((self._load_and_process(file) for file in filenames))
-
-    def _load_and_process(self, file: str) -> pd.DataFrame:
-        return self._post_processing(self.load_function(file))
-
-    def _post_processing(self, df) -> pd.DataFrame:
-        df = df.melt(
-            id_vars="Model Scenario Region Variable Unit".split(), var_name="Time"
-        )
-        df["Time"] = df["Time"].astype(int)
-        df = df.pivot(index="Model Scenario Region Time".split(), columns="Variable")
-        return df["value"]
-
-
-class RTtoDataset(RTtoDataframe):
-    """
-    Read the data from one reporting tool file as xarray
-    """
-
-    merge_function = partial(xr.merge)
-
-    def _post_processing(self, df) -> xr.Dataset:
+        filename_or_obj = _normalize_path(filename_or_obj)
+        if read_function is None:
+            read_function = partial(read_excel, sheet_name="data")
+        df = read_function(filename_or_obj)
 
         ds = (
             df.pivot_table(index="Model Scenario Region Variable".split())
@@ -50,16 +25,19 @@ class RTtoDataset(RTtoDataframe):
             .to_dataset("Variable")
         )
 
+        if drop_variables is not None:
+            ds = ds.drop(drop_variables)
+
         for key, da in ds.data_vars.items():
             da.attrs["units"] = self._get_unit(df, key)
 
-        return ds.assign_coords(Time=ds.Time.astype(int))
+        ds = ds.assign_coords(Time=ds.Time.astype(int))
+
+        return ds
 
     def _get_unit(self, df, var_name):
 
         units = df["Unit"][df["Variable"] == var_name].unique()
-        # TODO: check Pint library to deal with units and
-        # use units as test for the .py file
 
         if len(units) != 1:
             raise ValueError(f"There is more than one unit for {var_name}")
@@ -68,26 +46,25 @@ class RTtoDataset(RTtoDataframe):
         # so we select the first item in the list
         return units[0]
 
+    def guess_can_open(self, filename_or_obj):
+        try:
+            _, ext = splitext(filename_or_obj)
+        except TypeError:
+            return False
+        return ext in {".xlsx"}
+
 
 @dataclass
-class MultiData:
+class SdgData(MutableMapping):
     """
     Use the class Data to read and compile multiple reporting tool files into one xarray Dataset
     """
 
-    file_names: list = field(default_factory=list)
-    io_engine: IoEngine = field(default_factory=RTtoDataset)
-    data: MutableMapping = None
-    indicators: MutableMapping = None
-
-    def __post_init__(self):
-        if self.data is None:
-            self.data = self.io_engine.load(self.file_names)
-        if self.indicators is None:
-            self.indicators = dict()
+    data: MutableMapping
+    indicators: MutableMapping = field(default_factory=dict)
 
     def __contains__(self, key):
-        return key in self.data.keys()
+        return key in self
 
     def __delitem__(self, key):
         del self.data[key]
@@ -106,4 +83,4 @@ class MultiData:
 
     def search_var(self, pattern: str) -> list:
         if pattern is not None:
-            return fnmatch.filter(self, pattern)
+            return filter(self, pattern)

@@ -1,7 +1,7 @@
 import pytest
 import pint
 
-import sdg_tool.units
+import sdg_tool.utils.pint
 
 @pytest.fixture
 def registry():

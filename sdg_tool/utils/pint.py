@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import pint
+from pint import set_application_registry
 import iam_units
 
 map_unit_names = {
@@ -18,4 +18,4 @@ registry = iam_units.registry
 registry.load_definitions(str(Path(__file__).parent / "units.txt"))
 registry.preprocessors.append(_mapping_unit_names)
 
-pint.set_application_registry(registry)
+set_application_registry(registry)

@@ -1,6 +1,8 @@
 from functools import partial
 from io import StringIO
 
+from sdg_tool.utils.xarray_engine import ReportingToolsBackendEntrypoint
+
 import pandas as pd
 import pytest
 import sdg_tool as sdg
@@ -23,7 +25,7 @@ def csv_fake_data():
 
 def test_ReportingToolsBackendEntrypoint(csv_fake_data):
 
-    reader = sdg.data.ReportingToolsBackendEntrypoint()
+    reader = ReportingToolsBackendEntrypoint()
     read_function = partial(pd.read_csv, skipinitialspace=True)
 
     ds_actual = reader.open_dataset(csv_fake_data, read_function =read_function )

@@ -8,6 +8,15 @@ from xarray.backends.common import _normalize_path
 
 
 class ReportingToolsBackendEntrypoint(BackendEntrypoint):
+    """Add a new backend for read support to Xarray named "reporting-tool".
+    It is designed to handle excel files from the Reporting Tool.
+    Using this backend, the files can be loaded with default methods from Xarray, like:
+        - xarray.open_mfdataset
+        - xarray.open_dataset
+        - xarray.load_dataset
+    
+    See: https://xarray.pydata.org/en/stable/internals/how-to-add-new-backend.html
+    """
     def open_dataset(self, filename_or_obj, drop_variables=None, read_function=None):
 
         filename_or_obj = _normalize_path(filename_or_obj)

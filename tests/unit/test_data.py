@@ -1,6 +1,8 @@
 from functools import partial
 from io import StringIO
 
+from sdg_tool.utils.xarray_engine import ReportingToolsBackendEntrypoint
+
 import pandas as pd
 import pytest
 import sdg_tool as sdg
@@ -21,12 +23,12 @@ def csv_fake_data():
     )
 
 
-def test_RTtoDataset(csv_fake_data):
+def test_ReportingToolsBackendEntrypoint(csv_fake_data):
 
-    reader = sdg.data.RTtoDataset()
-    reader.load_function = partial(pd.read_csv, skipinitialspace=True)
+    reader = ReportingToolsBackendEntrypoint()
+    read_function = partial(pd.read_csv, skipinitialspace=True)
 
-    ds_actual = reader._load_and_process(csv_fake_data)
+    ds_actual = reader.open_dataset(csv_fake_data, read_function =read_function )
 
     ds_desired = xr.Dataset(
         coords=dict(
@@ -56,7 +58,7 @@ def mapped_fake_data():
         "Agricultural Demand|Crops|Energy": None,
     }
 
-def test_MultiData(mapped_fake_data):
-    data = sdg.data.MultiData(data = mapped_fake_data)
+def test_SdgData(mapped_fake_data):
+    data = sdg.data.SdgData(data = mapped_fake_data)
 
     assert len(data) == len(mapped_fake_data)

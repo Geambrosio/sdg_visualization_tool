@@ -17,7 +17,7 @@ km3 = kilometer ** 3
 
 # Scale Converter
 
-fraction = [] = frac
-percent = 1e-2 frac = pct
+fraction = []
+percent = 1e-2 fraction = pct
 ppm = 1e-6 fraction
 ppb = 1e-9 fraction

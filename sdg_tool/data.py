@@ -1,8 +1,8 @@
+import fnmatch
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import MutableMapping
 from functools import partial
-import fnmatch
+from typing import MutableMapping
 
 import pandas as pd
 import xarray as xr
@@ -20,9 +20,7 @@ class RTtoDataframe(IoEngine):
     load_function = partial(pd.read_excel, sheet_name="data")
 
     def load(self, filenames: list) -> pd.DataFrame:
-        return self.merge_function(
-            (self._load_and_process(file) for file in filenames)
-        )
+        return self.merge_function((self._load_and_process(file) for file in filenames))
 
     def _load_and_process(self, file: str) -> pd.DataFrame:
         return self._post_processing(self.load_function(file))
@@ -59,9 +57,7 @@ class RTtoDataset(RTtoDataframe):
 
     def _get_unit(self, df, var_name):
 
-        units = df["Unit"][
-            df["Variable"] == var_name
-        ].unique()
+        units = df["Unit"][df["Variable"] == var_name].unique()
         # TODO: check Pint library to deal with units and
         # use units as test for the .py file
 
@@ -82,10 +78,13 @@ class MultiData:
     file_names: list = field(default_factory=list)
     io_engine: IoEngine = field(default_factory=RTtoDataset)
     data: MutableMapping = None
+    indicators: MutableMapping = None
 
     def __post_init__(self):
         if self.data is None:
             self.data = self.io_engine.load(self.file_names)
+        if self.indicators is None:
+            self.indicators = dict()
 
     def __contains__(self, key):
         return key in self.data.keys()

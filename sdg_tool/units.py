@@ -4,7 +4,7 @@ import pint
 import iam_units
 
 map_unit_names = {
-    "%": "pct",
+    "%": "percent",
     "US$": "USD_",
     "CO2-equiv": 'CO2e',
 }

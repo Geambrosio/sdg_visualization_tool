@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 class SdgParameters:
     number: str
     is_indicator: bool = True
+    is_main: bool = False
     goal_target: str = ""
     sdg: str = ""
 
@@ -23,7 +24,7 @@ class SdgParameters:
         return f"Original SDG indicator? {self.is_indicator}\nIndicator number: {self.number}"
 
 @dataclass
-class Indicator:
+class IndicatorBase:
     name: str
     unit: str
     required_variables: set
@@ -31,6 +32,9 @@ class Indicator:
     sdg_parameters: SdgParameters
     targets: list = field(default_factory=list)
 
+
+class Indicator(IndicatorBase):
+    
     def compute(self, data):
         # TODO: testar se required_variables estão disponíveis
         result = self.equation(data)
@@ -87,7 +91,7 @@ def compute_food_price(data):
 
 food_price_indicator = IndicatorListed(
     name="Food Price",
-    unit="index (2010 = 1)",
+    unit="index (2010 = 1)", # um indice tem que ficar entre zero e 1 (pensamento para teste)
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
     equation=compute_food_price,
     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),

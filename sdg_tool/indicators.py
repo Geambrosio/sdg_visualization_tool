@@ -1,50 +1,133 @@
-import weakref
 from dataclasses import dataclass, field
-from typing import Callable, ClassVar
+from typing import Callable, MutableMapping, Any
 
-import matplotlib.pyplot as plt
+from matplotlib.pyplot import subplots
+from xarray import DataArray, Dataset
+
+from .data import SdgData
 
 
 @dataclass
 class SdgParameters:
+    """A dataclass that describes the SDG parameters
+
+    Parameters
+    ----------
+    number : str
+        The three part code that defines this parameter
+    is_indicator : bool
+        by default True
+    is_main : bool
+        by default False
+
+    Examples
+    --------
+
+    >>> SdgParameters("2.c.1")
+    >>> SdgParameters("15.1.1", False, False)
+    >>> SdgParameters(
+    ...     number = "15.1.1",
+    ...     is_indicator = False,
+    ...     is_main = False
+    ... )
+    """
+
     number: str
     is_indicator: bool = True
     is_main: bool = False
-    goal_target: str = ""
-    sdg: str = ""
+    goal_target: str = field(init=False, repr=False)
+    sdg: str = field(init=False, repr=False)
 
     def __post_init__(self):
+        """Here are included the operations that need to take place
+        after the initialization, remember that dataclass handle
+        __init__ method automatically
+        """
+        # TODO: Somehow validate the value provided for number
+        #       maybe check if len(splitted) == 3?
         splitted = self.number.split(".")
-        if not self.goal_target: # se não tiver sido definido na inicialização, obtemos agora automaticamente
-            self.goal_target = ".".join(splitted[:-1])
-        if not self.sdg:# se não tiver sido definido na inicialização, obtemos agora automaticamente
-            self.sdg = splitted[0]
+        self.goal_target = ".".join(splitted[:-1])
+        self.sdg = splitted[0]
 
-    def __str__(self):  # personalizar a representação da string
-        return f"Original SDG indicator? {self.is_indicator}\nIndicator number: {self.number}"
+    def __str__(self) -> str:
+        """string representation of this object"""
+        return "Original SDG indicator? {}\nIndicator number: {}".format(
+            self.is_indicator, self.number
+        )
+
+
+IndicatorEquation = Callable[[MutableMapping], Any]
+"""A type alias for indicator's equations,
+they are supposed to receive a mutable mapping (SdgData or
+xarray.Dataset, for instance), then proceed with some
+calculation and return any object that can be attached
+to the mutable mapping (array.DataArray, for instance)
+"""
+
 
 @dataclass
-class IndicatorBase:
+class Indicator:
+    """A dataclass that describes a given Indicator and indicates
+    how to compute and plot it. Units are included thanks to the Python
+    package Pint, so they can be checked for consistency at runtime
+
+    Parameters
+    ----------
+    name : str
+        Its name
+    units : str
+        Its units of measurement
+    required_variables : set
+        Required variables to compute it
+    sdg_parameters : SdgParameters
+        SDG parameters attached to it
+    equation : IndicatorEquation
+        Function used to compute it
+    targets : list
+        Targets associated with this indicator,
+        default is an empty list
+
+    Notes
+    -----
+
+    There is a helping decorator that can be used to register any
+    new Indicator, so there is no need to construct them directly
+    """
+
     name: str
-    unit: str
+    units: str
     required_variables: set
-    equation: Callable
     sdg_parameters: SdgParameters
+    equation: IndicatorEquation = field(repr=False)
     targets: list = field(default_factory=list)
 
+    def compute(self, data: Dataset) -> DataArray:
+        """Compute this it by calling its equation
+        with the provided data
 
-class Indicator(IndicatorBase):
-    
-    def compute(self, data):
-        # TODO: testar se required_variables estão disponíveis
+        Parameters
+        ----------
+        data : Dataset
+            Data to compute this indicator
+
+        Returns
+        -------
+        DataArray
+            Computed data for this indicator
+        """
+        # TODO: test if the required variables are available
         result = self.equation(data)
         result.attrs["long_name"] = self.name
-        result.attrs["units"] = self.unit
+        result.attrs["units"] = self.units
         return result
 
     def plot(self, data):
-        fig, ax = plt.subplots()
-        self.compute(data).sel(Region="World", Model="IMAGE 3.2").plot(
+        """Plot this indicator (compute it if necessary)"""
+        fig, ax = subplots()
+
+        indicator = data.get(self.name, self.compute(data))
+
+        indicator.sel(Region="World", Model="IMAGE 3.2").plot(
             x="Time", hue="Scenario", ax=ax
         )
         if self.targets:
@@ -60,64 +143,147 @@ class Indicator(IndicatorBase):
         )
         return fig, ax
 
-@dataclass
-class IndicatorListed(Indicator):
-    # Um dicionário que armazenará todas as instancias de indicador
-    instances: ClassVar[dict] = {}
 
-    def __post_init__(self):
-        # toda vez que criamos um indicador, ele é adicionado ao dicionário
-        # usamos referência fraca para que ele seja apagado do dicionário
-        # caso deletado em outro lugar da aplicação
-        self.__class__.instances[self.name] = weakref.proxy(self)
+default_indicators = {}
+"""The default indicators provided by this package are stored here"""
 
-    def show_requirements_intersection(self) -> str:
-        for name, indicator in self.instances.items():
-            if name == self.name:
-                continue
-            intersection = self.required_variables.intersection(
-                indicator.required_variables
-            )
-            if intersection:
-                print(f"{name} | {intersection}")
-    
-    @classmethod
-    def plot_all(cls, data):
-        for indicator in cls.instances.values():
-            indicator.plot(data)
 
-def compute_food_price(data):
-    return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
+def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEquation:
+    """A decorator that can be used in a function to register
+    any new Indicator computed with it
 
-food_price_indicator = IndicatorListed(
+    Parameters
+    ----------
+    name : str
+        Name of the indicator
+    cls : Indicator, optional
+        Its class, by default Indicator
+    kwargs :
+        Any additional argument used to construct cls, like units,
+        required_variables, targets and more
+
+    Notes
+    -----
+    There is no need to provide the equation as a keyword argument,
+    since it is obtained as the decorated function
+
+    Examples
+    --------
+
+    Decorators are a sintax sugar in Python. In this case, they simplify
+    the process of registering new indicators in the dictionary
+    `default_indicators`. Use `register` as a function decorator
+    provinding any additional information about the indicator.
+
+    See the example:
+
+    >>> @register(
+    ...     name="Food Price",
+    ...     units="index (2010 = 1)",
+    ...     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
+    ...     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
+    ... )
+    ... def _compute_food_price(data):
+    ...     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
+
+    Notice the code above is the equivalent of doing:
+
+    >>> def compute_food_price(data):
+    ...     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
+    >>> default_indicators["Food Price"] = Indicator(
+    ...     name="Food Price",
+    ...     units="index (2010 = 1)",
+    ...     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
+    ...     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
+    ...     function = compute_food_price
+    ... )
+    """
+
+    def decorator(function: IndicatorEquation) -> IndicatorEquation:
+        # TODO: this is a good place to get the required
+        #       variables automatically with inspect.getsource and regrex,
+        #       in order to avoid repetition when registering indicators
+        default_indicators[name] = cls(name=name, equation=function, **kwargs)
+        return function
+
+    return decorator
+
+
+@register(
     name="Food Price",
-    unit="index (2010 = 1)", # um indice tem que ficar entre zero e 1 (pensamento para teste)
+    units="index (2010 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
-    equation=compute_food_price,
     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
 )
+def _compute_food_price(data):
+    return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
 
-def compute_forest_area(data):
-    return data["Land Cover|Forest"].copy()
 
-forest_area = IndicatorListed(
+@register(
     name="Forest Area",
-    unit="million ha",
+    units="million ha",
     required_variables={"Land Cover|Forest"},
-    equation=compute_forest_area,
     sdg_parameters=SdgParameters(is_indicator=False, number="15.1.1"),
 )
+def _compute_forest_area(data):
+    return data["Land Cover|Forest"].copy()
 
-def compute_forest_area_share(data):
-    return data["Land Cover|Forest"] / data["Land Cover"]
 
-forest_area_share = IndicatorListed(
+@register(
     name="Forest Area Share",
-    unit="",
+    units="",
     required_variables={
         "Land Cover|Forest",
         "Land Cover",
     },
-    equation=compute_forest_area_share,
     sdg_parameters=SdgParameters(is_indicator=True, number="15.1.1"),
 )
+def _compute_forest_area_share(data):
+    return data["Land Cover|Forest"] / data["Land Cover"]
+
+
+def get_requirements_intersection(
+    name: str, indicators: MutableMapping = None
+) -> dict[str, tuple]:
+    """Obtain the intersection in the requirements set
+    between an indicator named `name` and the remaining
+    ones in `indicators`.
+
+    Parameters
+    ----------
+    name : str
+        Name of the indicator used for comparison
+    indicators : MutableMapping, optional
+        A container with indicators to be compared with.
+        f None, `default_indicator` are used, by default None
+
+    Returns
+    -------
+    dict[str, tuple]
+        A dictionary, bing the keys the names of any others
+        indicators where an intersection in the requirements set
+        were found, and the values are the requirements in the intersection
+    """
+    if indicators is None:
+        indicators = default_indicators
+    result = {}
+    required_variables = indicators[name].required_variables
+    for key, indicator in indicators.items():
+        if key == name:
+            continue
+        intersection = required_variables.intersection(indicator.required_variables)
+        if intersection:
+            result[key] = intersection
+    return result
+
+
+def plot_all(sdg_data: SdgData):
+    """Plot all indicators in a given container
+
+    Parameters
+    ----------
+    sdg_data : SdgData
+        Container of indicators
+    """
+    for indicator in sdg_data.indicators.values():
+        indicator.plot(sdg_data.data)

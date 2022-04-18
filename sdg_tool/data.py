@@ -35,6 +35,7 @@ class SdgData(MutableMapping):
 
     def __contains__(self, key):
         # check if data contains one variable (use: "string" in data = False) protocol: in
+        # When cheking if a variable is in our class, should we look just at data our also at indicators?
         return key in self.data
 
     def __delitem__(self, key):
@@ -81,6 +82,7 @@ class SdgData(MutableMapping):
             Any variable name(s) that match the methods above
         """
         # TODO: Provide a method to filter keys with regex for advanced users
+        # TODO: Avoid repetition
         if name is not None:
             yield from filter(lambda key: name in key, self.keys())
         if pattern is not None:

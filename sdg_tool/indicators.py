@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Callable, MutableMapping, Any
+import re
+import inspect
 
 from matplotlib.pyplot import subplots
 from xarray import DataArray, Dataset
@@ -240,6 +242,24 @@ def _compute_forest_area(data):
 )
 def _compute_forest_area_share(data):
     return data["Land Cover|Forest"] / data["Land Cover"]
+
+
+def _get_requirements_from_function(function: IndicatorEquation) -> set:
+    def clean_comments(text):
+        text = re.sub(r"['\"]{3}.*['\"]{3}", "", text, flags=re.DOTALL)
+        text = re.sub(r"#.*", "", text)
+        return text
+
+    def get_source(function):
+        return inspect.getsource(function)
+
+    pattern = r"data\[['\"]([\w\s|]+)['\"]\]"
+    result = re.findall(pattern, clean_comments(get_source(function)))
+
+    if not result:
+        raise ValueError("Impossible to obtain requirements from function")
+
+    return set(result)
 
 
 def get_requirements_intersection(

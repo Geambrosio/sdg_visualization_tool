@@ -150,6 +150,75 @@ default_indicators = {}
 """The default indicators provided by this package are stored here"""
 
 
+def _get_requirements_from_function(function: IndicatorEquation) -> set[str]:
+    """This is a helper function that gets the set of variables required
+    to compute a given function. This method uses regular expressions to
+    get the variables' names from the function's source code.
+    It looks for the signature `data["<var_name>"]` to get each variable.
+    Notice that it may not support functions with certain complexity, but it
+    is always possible to set the requirements manually for those cases.
+
+    Parameters
+    ----------
+    function : IndicatorEquation
+        Indicator's equations
+
+    Returns
+    -------
+    set
+        Set with the required variables
+
+    Raises
+    ------
+    ValueError
+        If no variable is found
+
+    Examples
+    --------
+
+    >>> def _compute_food_price(data):
+    ...     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
+    >>> _get_requirements_from_function(_compute_food_price)
+    ... {"Price|Agriculture|Non-Energy Crops|Index"}
+    """
+
+    def clean_comments(text):
+        block_comments = re.compile(
+            r"""
+            (?P<quotes>'{3}|\"{3}) # They beguin with triple quotes
+            .*                     # contain anything
+            (?P=quotes)            # and end with triple quotes
+            """,
+            flags=re.VERBOSE | re.DOTALL,
+        )
+        inline_comments = re.compile(r"#.*")  # anything after "#"
+        text = block_comments.sub("", text)
+        text = inline_comments.sub("", text)
+        return text
+
+    def get_source(function):
+        return inspect.getsource(function)
+
+    get_var_names = re.compile(
+        r"""
+        data                      # Name of the dictionary (hardcoded for now)
+        \[                        # Opening brackets
+            (?P<quote>'|\")       # Quote mark (single or double)
+            (?P<var_name>[^'\"]+) # Var name, anything without quote mark
+            (?P=quote)            # Quote mark
+        \]                        # Closing brackets
+        """,
+        flags=re.VERBOSE,
+    )
+
+    required_variables = get_var_names.findall(clean_comments(get_source(function)))
+
+    if not required_variables:
+        raise ValueError("Impossible to obtain requirements from function")
+
+    return set(map(lambda x: x[1], required_variables))
+
+
 def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEquation:
     """A decorator that can be used in a function to register
     any new Indicator computed with it
@@ -202,9 +271,10 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     """
 
     def decorator(function: IndicatorEquation) -> IndicatorEquation:
-        # TODO: this is a good place to get the required
-        #       variables automatically with inspect.getsource and regrex,
-        #       in order to avoid repetition when registering indicators
+        # required_variables is computed automatically
+        # when not provided as an argument
+        if "required_variables" not in kwargs:
+            kwargs["required_variables"] = _get_requirements_from_function(function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
@@ -242,24 +312,6 @@ def _compute_forest_area(data):
 )
 def _compute_forest_area_share(data):
     return data["Land Cover|Forest"] / data["Land Cover"]
-
-
-def _get_requirements_from_function(function: IndicatorEquation) -> set:
-    def clean_comments(text):
-        text = re.sub(r"['\"]{3}.*['\"]{3}", "", text, flags=re.DOTALL)
-        text = re.sub(r"#.*", "", text)
-        return text
-
-    def get_source(function):
-        return inspect.getsource(function)
-
-    pattern = r"data\[['\"]([\w\s|]+)['\"]\]"
-    result = re.findall(pattern, clean_comments(get_source(function)))
-
-    if not result:
-        raise ValueError("Impossible to obtain requirements from function")
-
-    return set(result)
 
 
 def get_requirements_intersection(

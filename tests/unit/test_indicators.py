@@ -1,5 +1,9 @@
 import pytest
-from sdg_tool.indicators import SdgParameters, _get_requirements_from_function
+from sdg_tool.indicators import (
+    SdgParameters,
+    _get_requirements_from_function,
+    default_indicators,
+)
 
 
 def test_sdg_parameters_number():
@@ -20,3 +24,9 @@ def test_get_requirements_from_function():
     obtained_requirements = _get_requirements_from_function(function)
 
     assert obtained_requirements == {"Var 1", "Var 2", "Var|3"}
+
+
+@pytest.mark.parametrize("name, indicator", default_indicators.items())
+def test_required_variables(name, indicator):
+    required_variables = _get_requirements_from_function(indicator.equation)
+    assert indicator.required_variables == required_variables

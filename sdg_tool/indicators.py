@@ -214,7 +214,9 @@ def _get_requirements_from_function(function: IndicatorEquation) -> set[str]:
     required_variables = get_var_names.findall(clean_comments(get_source(function)))
 
     if not required_variables:
-        raise ValueError("Impossible to obtain requirements from function")
+        raise ValueError(
+            "Impossible to obtain requirements from function"
+        )  # be more specific: "required variable(s) for this function are not available in the input dataset"
 
     return set(map(lambda x: x[1], required_variables))
 
@@ -284,18 +286,18 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 @register(
     name="Food Price",
     units="index (2010 = 1)",
-    required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
+    required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
-    return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
+    return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
 
 
 @register(
     name="Forest Area",
     units="million ha",
     required_variables={"Land Cover|Forest"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="15.1.1"),
+    sdg_parameters=SdgParameters(is_indicator=False, number="15.1.1", is_main=False),
 )
 def _compute_forest_area(data):
     return data["Land Cover|Forest"].copy()
@@ -304,14 +306,65 @@ def _compute_forest_area(data):
 @register(
     name="Forest Area Share",
     units="",
-    required_variables={
-        "Land Cover|Forest",
-        "Land Cover",
-    },
-    sdg_parameters=SdgParameters(is_indicator=True, number="15.1.1"),
+    required_variables={"Land Cover|Forest", "Land Cover",},
+    sdg_parameters=SdgParameters(is_indicator=True, number="15.1.1", is_main=True),
 )
 def _compute_forest_area_share(data):
     return data["Land Cover|Forest"] / data["Land Cover"]
+
+
+@register(
+    name="Non-Energy Agricultural Production",
+    units="million t DM/yr",
+    required_variables={"Agricultural Production|Non-Energy",},
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+)
+def _compute_non_energy_agricultural_production(data):
+    return data["Agricultural Production|Non-Energy"]
+
+
+@register(
+    name="Agricultural Area (crops + pasture)",
+    units="million ha",
+    required_variables={"Land Cover|Pasture", "Land Cover|Cropland",},
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+)
+def _compute_agriculture_area(data):
+    return data["Land Cover|Pasture"] + data["Land Cover|Cropland"]
+
+
+@register(
+    name="Agricultural Yields (cereal + oilcrops + sugarcrops)",
+    units="t DM/ha/yr",
+    required_variables={"Yield|Sugarcrops", "Yield|Oilcrops", "Yield|Cereal",},
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+)
+def _compute_agricultural_yields(data):
+    return data["Yield|Sugarcrops"] + data["Yield|Oilcrops"] + data["Yield|Cereal"]
+
+
+@register(
+    name="Nitrogen Usage",
+    units="Tg N/yr",
+    required_variables={"Fertilizer Use|Nitrogen",},
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+)
+def _compute_agricultural_yields(data):
+    return data["Fertilizer Use|Nitrogen"]
+
+
+@register(
+    name="Global Mean Temperature Increase",
+    units="°C",
+    required_variables={"Temperature|Global Mean",},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="3",
+        is_main=True,  # number here relates to SDG3 (health)
+    ),  # Global mean temperature is a main indicators for SDG13, but not for sdg3. How to treat these different cases?
+)
+def _compute_global_mean_temperature_increase(data):
+    return data["Temperature|Global Mean"]
 
 
 def get_requirements_intersection(

@@ -487,24 +487,28 @@ def _compute_global_mean_temperature_increase(data):
         is_indicator=False,
         number="11",
         is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),  
+    ),
 )
 def _compute_material_recycling_rate(data):
     return data["Material recycling|Chemicals"] + ["Material recycling|Plastics"]
 
 
 @register(
-    name="Share of urban population", 
+    name="Share of urban population",
     units="%",
-    required_variables={"Population|Urban", "Population"}, ## diferentiate features only for image and available for other models. One example is about endogenous/non-endogenous variables.
+    required_variables={
+        "Population|Urban",
+        "Population",
+    },  ## diferentiate features only for image and available for other models. One example is about endogenous/non-endogenous variables.
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="11",
         is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),  
+    ),
 )
 def _compute_share_of_urban_population(data):
     return data["Population|Urban"] / ["Population"]
+
 
 ## Already present for SDG11, but it is main indicators here in SDG12 ###
 @register(
@@ -515,10 +519,11 @@ def _compute_share_of_urban_population(data):
         is_indicator=True,
         number="12.5.1",
         is_main=True,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),  
+    ),
 )
 def _compute_material_recycling_rate(data):
     return data["Material recycling|Chemicals"] + ["Material recycling|Plastics"]
+
 
 @register(
     name="Total food production",
@@ -528,10 +533,11 @@ def _compute_material_recycling_rate(data):
         is_indicator=False,
         number="12",
         is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),  
+    ),
 )
 def _compute_total_food_production(data):
     return data["Agricultural Production|Non-Energy"]
+
 
 @register(
     name="GDP",
@@ -540,9 +546,10 @@ def _compute_total_food_production(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="12", is_main=False,),
 )
 def _compute_gdp_(data):
-    return data["GDP|PPP"] 
+    return data["GDP|PPP"]
 
 
+# stopped here
 
 
 def get_requirements_intersection(

@@ -367,6 +367,184 @@ def _compute_global_mean_temperature_increase(data):
     return data["Temperature|Global Mean"]
 
 
+@register(
+    name="Water Withdrawal (electricity + industrial + irrigation + municipal)",
+    units="°C",
+    required_variables={
+        "Water Withdrawal|Electricity",
+        "Water Withdrawal|Industrial Water",
+        "Water Withdrawal|Irrigation",
+        "Water Withdrawal|Municipal Water",
+    },
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="6",
+        is_main=False,  # 6.4.2  Level of water stress: freshwater withdrawal as a proportion of available freshwater resources. Can we have available freshwater from IMAGE?
+        # The sum of the required variable is always higher than the variable "Water Withdrawal". Why? Shouldn't be equal?
+    ),
+)
+def _compute_water_withdrawal(data):
+    return (
+        data["Water Withdrawal|Electricity"]
+        + data["Water Withdrawal|Industrial Water"]
+        + data["Water Withdrawal|Irrigation"]
+        + data["Water Withdrawal|Municipal Water"]
+    )
+
+
+@register(
+    name="Proportion of population with access to electricity",
+    units="",
+    required_variables={"Population|Electricity Access", "Population"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="7.1.1", is_main=True,),
+)
+def _compute_proportion_of_population_with_access_to_electricity(data):
+    return data["Population|Electricity Access"] / data["Population"]
+
+
+@register(
+    name="Primary energy intensity",
+    units="EJ/billion US$2010",
+    required_variables={"Primary Energy", "GDP|PPP"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="7.3.1", is_main=False,),
+)
+def _compute_primary_energy_intensity(data):
+    return data["Primary Energy"] / data["GDP|PPP"]
+
+
+@register(
+    name="CO2 price",
+    units="US$2010/t CO2",
+    required_variables={"Price|Carbon"},
+    sdg_parameters=SdgParameters(is_indicator=False, number="7", is_main=False,),
+)
+def _compute_co2_price(data):
+    return data["Price|Carbon"]
+
+
+@register(
+    name="Bioenergy land-use share",
+    units="%",
+    required_variables={"Land Cover|Cropland|Energy Crops", "Land Cover"},
+    sdg_parameters=SdgParameters(is_indicator=False, number="7", is_main=False,),
+)
+def _compute_bioenergy_land_use_share(data):
+    return data["Land Cover|Cropland|Energy Crops"] / ["Land Cover"]
+
+
+@register(
+    name="GDP growth per capita",
+    units="%",
+    required_variables={"GDP|PPP", "Population"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="8.1.1", is_main=True,),
+)
+def _compute_gdp_growth_per_capita(data):
+    return data["GDP|PPP"] / [
+        "Population"
+    ]  # the growth part is missing, there is only the per capita
+
+
+@register(
+    name="GDP emission intensity",
+    units="billion US$2010/Mt CO2-equiv",
+    required_variables={"GDP|PPP", "Emissions|Kyoto Gases"},
+    sdg_parameters=SdgParameters(is_indicator=False, number="9", is_main=False,),
+)
+def _compute_gdp_emission_intensity(data):
+    return data["GDP|PPP"] / ["Emissions|Kyoto Gases"]
+
+
+@register(
+    name="Share of coal in energy mix",
+    units="%",
+    required_variables={"Primary Energy|Coal", "Primary Energy"},
+    sdg_parameters=SdgParameters(is_indicator=False, number="9", is_main=False,),
+)
+def _share_of_coal_in_energy_mix(data):
+    return data["Primary Energy|Coal"] / ["Primary Energy"]
+
+
+### this one is already present in SDG3 ####
+@register(
+    name="Global Mean Temperature Increase",
+    units="°C",
+    required_variables={"Temperature|Global Mean",},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="11",
+        is_main=True,  # number here relates to SDG3 (health)
+    ),  # Global mean temperature is a main indicators for SDG13, but not for sdg3. How to treat these different cases?
+)
+def _compute_global_mean_temperature_increase(data):
+    return data["Temperature|Global Mean"]
+
+
+@register(
+    name="Material recycling rate (plastics and chemichals)",  # rate is not possible. there is no total material comsumption
+    units="Mt/year",
+    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="11",
+        is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
+    ),  
+)
+def _compute_material_recycling_rate(data):
+    return data["Material recycling|Chemicals"] + ["Material recycling|Plastics"]
+
+
+@register(
+    name="Share of urban population", 
+    units="%",
+    required_variables={"Population|Urban", "Population"}, ## diferentiate features only for image and available for other models. One example is about endogenous/non-endogenous variables.
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="11",
+        is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
+    ),  
+)
+def _compute_share_of_urban_population(data):
+    return data["Population|Urban"] / ["Population"]
+
+## Already present for SDG11, but it is main indicators here in SDG12 ###
+@register(
+    name="Material recycling rate (plastics and chemichals)",  # rate is not possible. there is no total material comsumption
+    units="Mt/year",
+    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="12.5.1",
+        is_main=True,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
+    ),  
+)
+def _compute_material_recycling_rate(data):
+    return data["Material recycling|Chemicals"] + ["Material recycling|Plastics"]
+
+@register(
+    name="Total food production",
+    units="million t DM/yr",
+    required_variables={"Agricultural Production|Non-Energy"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="12",
+        is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
+    ),  
+)
+def _compute_total_food_production(data):
+    return data["Agricultural Production|Non-Energy"]
+
+@register(
+    name="GDP",
+    units="billion US$2010/yr",
+    required_variables={"GDP|PPP"},
+    sdg_parameters=SdgParameters(is_indicator=False, number="12", is_main=False,),
+)
+def _compute_gdp_(data):
+    return data["GDP|PPP"] 
+
+
+
+
 def get_requirements_intersection(
     name: str, indicators: MutableMapping = None
 ) -> dict[str, tuple]:

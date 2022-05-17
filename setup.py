@@ -6,10 +6,8 @@ with open("README.md", "r") as fh:
     long_description = fh.read()
 
 extras_require = dict(
-    visu=[
-        "matplotlib>=3.2",
-    ],
-    dev=["black"],
+    visu=["matplotlib>=3.2",],
+    dev=["black", "ipykernel"],
     test=["pytest>=3.8", "hypothesis>=4.53"],
 )
 

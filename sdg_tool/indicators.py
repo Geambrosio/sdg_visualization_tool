@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Callable, MutableMapping, Any
+from typing import Callable, MutableMapping, Dict, Set, List, Any
 import re
 import inspect
 
@@ -99,9 +99,13 @@ class Indicator:
     name: str
     units: str
     required_variables: set
-    sdg_parameters: SdgParameters
+    sdg_parameters: List[SdgParameters]
     equation: IndicatorEquation = field(repr=False)
     targets: list = field(default_factory=list)
+
+    def __post_init__(self):
+        if not isinstance(self.sdg_parameters, list):
+            self.sdg_parameters = [self.sdg_parameters]
 
     def compute(self, data: Dataset) -> DataArray:
         """Compute this it by calling its equation
@@ -150,7 +154,7 @@ default_indicators = {}
 """The default indicators provided by this package are stored here"""
 
 
-def _get_requirements_from_function(function: IndicatorEquation) -> set[str]:
+def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
     """This is a helper function that gets the set of variables required
     to compute a given function. This method uses regular expressions to
     get the variables' names from the function's source code.
@@ -290,26 +294,34 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
-    return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
+    return data[
+        "Price|Agriculture|Non-Energy Crops and Livestock|Index"
+    ].copy()  #  Why .copy() here?
 
 
 @register(
-    name="Forest Area",
+    name="Forestland",
     units="million ha",
     required_variables={"Land Cover|Forest"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="15.1.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="15", is_main=False
+    ),  #  test suggestion: if is_indicator = True, number must be: x.x.x
+    #  add functionallity to select main indicators per project, not just defined by PICASSO team
 )
-def _compute_forest_area(data):
+def _compute_forestland(data):
     return data["Land Cover|Forest"].copy()
 
 
 @register(
-    name="Forest Area Share",
+    name="Share of forestland",
     units="",
     required_variables={"Land Cover|Forest", "Land Cover",},
-    sdg_parameters=SdgParameters(is_indicator=True, number="15.1.1", is_main=True),
+    sdg_parameters=[
+        SdgParameters(is_indicator=True, number="15.1.1", is_main=True),
+        SdgParameters(is_indicator=True, number="15.2.1", is_main=True),
+    ],  # this is a test
 )
-def _compute_forest_area_share(data):
+def _compute_share_of_forestland(data):
     return data["Land Cover|Forest"] / data["Land Cover"]
 
 
@@ -554,7 +566,7 @@ def _compute_gdp_(data):
 
 def get_requirements_intersection(
     name: str, indicators: MutableMapping = None
-) -> dict[str, tuple]:
+) -> Dict[str, tuple]:
     """Obtain the intersection in the requirements set
     between an indicator named `name` and the remaining
     ones in `indicators`.

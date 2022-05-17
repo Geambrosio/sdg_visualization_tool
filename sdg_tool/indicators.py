@@ -322,7 +322,7 @@ def _compute_forestland(data):
     ],  # this is a test
 )
 def _compute_share_of_forestland(data):
-    return data["Land Cover|Forest"] / data["Land Cover"]
+    return data["Land Cover|Forest"].copy() / data["Land Cover"].copy()
 
 
 @register(
@@ -332,7 +332,7 @@ def _compute_share_of_forestland(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
-    return data["Agricultural Production|Non-Energy"]
+    return data["Agricultural Production|Non-Energy"].copy()
 
 
 @register(
@@ -342,7 +342,7 @@ def _compute_non_energy_agricultural_production(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agriculture_area(data):
-    return data["Land Cover|Pasture"] + data["Land Cover|Cropland"]
+    return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
 
 
 @register(
@@ -352,7 +352,11 @@ def _compute_agriculture_area(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_yields(data):
-    return data["Yield|Sugarcrops"] + data["Yield|Oilcrops"] + data["Yield|Cereal"]
+    return (
+        data["Yield|Sugarcrops"].copy()
+        + data["Yield|Oilcrops"].copy()
+        + data["Yield|Cereal"].copy()
+    )
 
 
 @register(
@@ -362,7 +366,7 @@ def _compute_agricultural_yields(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_yields(data):
-    return data["Fertilizer Use|Nitrogen"]
+    return data["Fertilizer Use|Nitrogen"].copy()
 
 
 @register(
@@ -376,7 +380,7 @@ def _compute_agricultural_yields(data):
     ),  # Global mean temperature is a main indicators for SDG13, but not for sdg3. How to treat these different cases?
 )
 def _compute_global_mean_temperature_increase(data):
-    return data["Temperature|Global Mean"]
+    return data["Temperature|Global Mean"].copy()
 
 
 @register(
@@ -397,10 +401,10 @@ def _compute_global_mean_temperature_increase(data):
 )
 def _compute_water_withdrawal(data):
     return (
-        data["Water Withdrawal|Electricity"]
-        + data["Water Withdrawal|Industrial Water"]
-        + data["Water Withdrawal|Irrigation"]
-        + data["Water Withdrawal|Municipal Water"]
+        data["Water Withdrawal|Electricity"].copy()
+        + data["Water Withdrawal|Industrial Water"].copy()
+        + data["Water Withdrawal|Irrigation"].copy()
+        + data["Water Withdrawal|Municipal Water"].copy()
     )
 
 
@@ -411,7 +415,7 @@ def _compute_water_withdrawal(data):
     sdg_parameters=SdgParameters(is_indicator=True, number="7.1.1", is_main=True,),
 )
 def _compute_proportion_of_population_with_access_to_electricity(data):
-    return data["Population|Electricity Access"] / data["Population"]
+    return data["Population|Electricity Access"].copy() / data["Population"].copy()
 
 
 @register(
@@ -421,7 +425,7 @@ def _compute_proportion_of_population_with_access_to_electricity(data):
     sdg_parameters=SdgParameters(is_indicator=True, number="7.3.1", is_main=False,),
 )
 def _compute_primary_energy_intensity(data):
-    return data["Primary Energy"] / data["GDP|PPP"]
+    return data["Primary Energy"].copy() / data["GDP|PPP"].copy()
 
 
 @register(
@@ -431,7 +435,7 @@ def _compute_primary_energy_intensity(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="7", is_main=False,),
 )
 def _compute_co2_price(data):
-    return data["Price|Carbon"]
+    return data["Price|Carbon"].copy()
 
 
 @register(
@@ -441,7 +445,7 @@ def _compute_co2_price(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="7", is_main=False,),
 )
 def _compute_bioenergy_land_use_share(data):
-    return data["Land Cover|Cropland|Energy Crops"] / ["Land Cover"]
+    return data["Land Cover|Cropland|Energy Crops"].copy() / data["Land Cover"].copy()
 
 
 @register(
@@ -451,9 +455,9 @@ def _compute_bioenergy_land_use_share(data):
     sdg_parameters=SdgParameters(is_indicator=True, number="8.1.1", is_main=True,),
 )
 def _compute_gdp_growth_per_capita(data):
-    return data["GDP|PPP"] / [
-        "Population"
-    ]  # the growth part is missing, there is only the per capita
+    return (
+        data["GDP|PPP"].copy() / data["Population"].copy()
+    )  # the growth part is missing, there is only the per capita
 
 
 @register(
@@ -463,7 +467,7 @@ def _compute_gdp_growth_per_capita(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="9", is_main=False,),
 )
 def _compute_gdp_emission_intensity(data):
-    return data["GDP|PPP"] / ["Emissions|Kyoto Gases"]
+    return data["GDP|PPP"].copy() / data["Emissions|Kyoto Gases"].copy()
 
 
 @register(
@@ -473,7 +477,7 @@ def _compute_gdp_emission_intensity(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="9", is_main=False,),
 )
 def _share_of_coal_in_energy_mix(data):
-    return data["Primary Energy|Coal"] / ["Primary Energy"]
+    return data["Primary Energy|Coal"].copy() / data["Primary Energy"].copy()
 
 
 ### this one is already present in SDG3 ####
@@ -488,7 +492,7 @@ def _share_of_coal_in_energy_mix(data):
     ),  # Global mean temperature is a main indicators for SDG13, but not for sdg3. How to treat these different cases?
 )
 def _compute_global_mean_temperature_increase(data):
-    return data["Temperature|Global Mean"]
+    return data["Temperature|Global Mean"].copy()
 
 
 @register(
@@ -502,7 +506,10 @@ def _compute_global_mean_temperature_increase(data):
     ),
 )
 def _compute_material_recycling_rate(data):
-    return data["Material recycling|Chemicals"] + ["Material recycling|Plastics"]
+    return (
+        data["Material recycling|Chemicals"].copy()
+        + data["Material recycling|Plastics"].copy()
+    )
 
 
 @register(
@@ -519,7 +526,7 @@ def _compute_material_recycling_rate(data):
     ),
 )
 def _compute_share_of_urban_population(data):
-    return data["Population|Urban"] / ["Population"]
+    return data["Population|Urban"].copy() / data["Population"].copy()
 
 
 ## Already present for SDG11, but it is main indicators here in SDG12 ###
@@ -534,7 +541,10 @@ def _compute_share_of_urban_population(data):
     ),
 )
 def _compute_material_recycling_rate(data):
-    return data["Material recycling|Chemicals"] + ["Material recycling|Plastics"]
+    return (
+        data["Material recycling|Chemicals"].copy()
+        + data["Material recycling|Plastics"].copy()
+    )
 
 
 @register(
@@ -548,7 +558,7 @@ def _compute_material_recycling_rate(data):
     ),
 )
 def _compute_total_food_production(data):
-    return data["Agricultural Production|Non-Energy"]
+    return data["Agricultural Production|Non-Energy"].copy()
 
 
 @register(
@@ -558,7 +568,7 @@ def _compute_total_food_production(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="12", is_main=False,),
 )
 def _compute_gdp_(data):
-    return data["GDP|PPP"]
+    return data["GDP|PPP"].copy()
 
 
 # stopped here

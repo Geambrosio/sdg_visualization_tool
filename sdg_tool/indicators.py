@@ -129,25 +129,26 @@ class Indicator:
 
     def plot(self, data):
         """Plot this indicator (compute it if necessary)"""
-        fig, ax = subplots()
+        for sdg_param in self.sdg_parameters:
+            fig, ax = subplots()
 
-        indicator = data.get(self.name, self.compute(data))
+            indicator = data.get(self.name, self.compute(data))
 
-        indicator.sel(Region="World", Model="IMAGE 3.2").plot(
-            x="Time", hue="Scenario", ax=ax
-        )
-        if self.targets:
-            for t in self.targets:
-                ax.scatter(t[0], t[1])
-        ax.text(
-            x=0.01,
-            y=0.02,
-            s=str(self.sdg_parameters),
-            horizontalalignment="left",
-            verticalalignment="center",
-            transform=fig.transFigure,
-        )
-        return fig, ax
+            indicator.sel(Region="World", Model="IMAGE 3.2").plot(
+                x="Time", hue="Scenario", ax=ax
+            )
+            if self.targets:
+                for t in self.targets:
+                    ax.scatter(t[0], t[1])
+            ax.text(
+                x=0.01,
+                y=0.02,
+                s=str(sdg_param),
+                horizontalalignment="left",
+                verticalalignment="center",
+                transform=fig.transFigure,
+            )
+            fig.show()
 
 
 default_indicators = {}

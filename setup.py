@@ -6,7 +6,7 @@ with open("README.md", "r") as fh:
     long_description = fh.read()
 
 extras_require = dict(
-    visu=["matplotlib>=3.2",],
+    visu=["matplotlib>=3.2"],
     dev=["black", "ipykernel"],
     test=["pytest>=3.8", "hypothesis>=4.53"],
 )
@@ -25,14 +25,15 @@ setuptools.setup(
     url="",
     packages=setuptools.find_packages(),
     classifiers=[],
-    python_requires=">=3.6",
+    python_requires=">=3.8",
     install_requires=[
         "numpy>=1.20",
         "scipy>=1.5",
         "pandas>=1.1",
         "openpyxl>=3.0.9",
         "xarray>=0.16",
-        "dask",
+        "dask>=2022.4",
+        "Pint==0.18",
         "iam-units==2021.11.12",
         "pint-xarray>=0.2.1",
         "tqdm>=4.62",

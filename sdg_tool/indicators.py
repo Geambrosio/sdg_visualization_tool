@@ -319,7 +319,8 @@ def _compute_forestland(data):
     sdg_parameters=[
         SdgParameters(is_indicator=True, number="15.1.1", is_main=True),
         SdgParameters(is_indicator=True, number="15.2.1", is_main=True),
-    ],  # this is a test
+    ],
+    targets="No further decrease in forestland from current value. Target Space",
 )
 def _compute_share_of_forestland(data):
     return data["Land Cover|Forest"].copy() / data["Land Cover"].copy()
@@ -378,6 +379,7 @@ def _compute_agricultural_yields(data):
         number="3",
         is_main=True,  # number here relates to SDG3 (health)
     ),  # Global mean temperature is a main indicators for SDG13, but not for sdg3. How to treat these different cases?
+    targets="GMTI in 2100 < 2°C, from paris agreement. GMTI in 2100 < 1.5°C, from paris agreement",
 )
 def _compute_global_mean_temperature_increase(data):
     return data["Temperature|Global Mean"].copy()

@@ -289,15 +289,13 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 
 
 @register(
-    name="Food Price",
+    name="Food Price (non-energy crops and livestock)",
     units="index (2010 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
-    return data[
-        "Price|Agriculture|Non-Energy Crops and Livestock|Index"
-    ].copy()  #  Why .copy() here?
+    return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
 
 
 @register(
@@ -307,14 +305,14 @@ def _compute_food_price(data):
     sdg_parameters=SdgParameters(
         is_indicator=False, number="15", is_main=False
     ),  #  test suggestion: if is_indicator = True, number must be: x.x.x
-    #  add functionallity to select main indicators per project, not just defined by PICASSO team
+    #  add functionality to select main indicators per project, not just defined by PICASSO team
 )
 def _compute_forestland(data):
     return data["Land Cover|Forest"].copy()
 
 
 @register(
-    name="Share of forestland",
+    name="Share of Forestland",
     units="",
     required_variables={"Land Cover|Forest", "Land Cover",},
     sdg_parameters=[
@@ -343,7 +341,7 @@ def _compute_non_energy_agricultural_production(data):
     required_variables={"Land Cover|Pasture", "Land Cover|Cropland",},
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
-def _compute_agriculture_area(data):
+def _compute_agricultural_area(data):
     return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
 
 
@@ -367,7 +365,7 @@ def _compute_agricultural_yields(data):
     required_variables={"Fertilizer Use|Nitrogen",},
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
-def _compute_agricultural_yields(data):
+def _compute_nitrogen_use(data):
     return data["Fertilizer Use|Nitrogen"].copy()
 
 
@@ -375,11 +373,11 @@ def _compute_agricultural_yields(data):
     name="Global Mean Temperature Increase",
     units="°C",
     required_variables={"Temperature|Global Mean",},
-    sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="3",
-        is_main=True,  # number here relates to SDG3 (health)
-    ),  # Global mean temperature is a main indicators for SDG13, but not for sdg3. How to treat these different cases?
+    sdg_parameters=[
+        SdgParameters(is_indicator=False, number="3", is_main=False,),
+        SdgParameters(is_indicator=False, number="11", is_main=False),
+        SdgParameters(is_indicator=False, number="13", is_main=True),
+    ],
     targets="GMTI in 2100 < 2°C, from paris agreement. GMTI in 2100 < 1.5°C, from paris agreement",
 )
 def _compute_global_mean_temperature_increase(data):
@@ -398,7 +396,9 @@ def _compute_global_mean_temperature_increase(data):
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="6",
-        is_main=False,  # 6.4.2  Level of water stress: freshwater withdrawal as a proportion of available freshwater resources. Can we have available freshwater from IMAGE?
+        is_main=False,
+        # Water stress definition in 6.4.2: freshwater withdrawal as a proportion of available freshwater resources.
+        # Can we have available freshwater from IMAGE? -> We can from Lotte's work on water indicators
         # The sum of the required variable is always higher than the variable "Water Withdrawal". Why? Shouldn't be equal?
     ),
 )
@@ -443,10 +443,10 @@ def _compute_co2_price(data):
 
 @register(
     name="Bioenergy land-use share",
-    units="%",
+    units="",
     required_variables={"Land Cover|Cropland|Energy Crops", "Land Cover"},
     sdg_parameters=SdgParameters(is_indicator=False, number="7", is_main=False,),
-)
+)  # new test: if there is "share"in the indicator name, units must be "".
 def _compute_bioenergy_land_use_share(data):
     return data["Land Cover|Cropland|Energy Crops"].copy() / data["Land Cover"].copy()
 
@@ -475,7 +475,7 @@ def _compute_gdp_emission_intensity(data):
 
 @register(
     name="Share of coal in energy mix",
-    units="%",
+    units="",
     required_variables={"Primary Energy|Coal", "Primary Energy"},
     sdg_parameters=SdgParameters(is_indicator=False, number="9", is_main=False,),
 )
@@ -483,30 +483,15 @@ def _share_of_coal_in_energy_mix(data):
     return data["Primary Energy|Coal"].copy() / data["Primary Energy"].copy()
 
 
-### this one is already present in SDG3 ####
 @register(
-    name="Global Mean Temperature Increase",
-    units="°C",
-    required_variables={"Temperature|Global Mean",},
-    sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="11",
-        is_main=True,  # number here relates to SDG3 (health)
-    ),  # Global mean temperature is a main indicators for SDG13, but not for sdg3. How to treat these different cases?
-)
-def _compute_global_mean_temperature_increase(data):
-    return data["Temperature|Global Mean"].copy()
-
-
-@register(
-    name="Material recycling rate (plastics and chemichals)",  # rate is not possible. there is no total material comsumption
+    name="Material recycling rate (plastics and chemicals)",  # rate is not possible. there is no total material comsumption
     units="Mt/year",
     required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
-    sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="11",
-        is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),
+    sdg_parameters=[
+        SdgParameters(is_indicator=False, number="11", is_main=False,),
+        SdgParameters(is_indicator=True, number="12.5.1", is_main=True,),
+    ],  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
+    # update: does not work!!! There are cases where it is not an original indicator but it is a main indicator.
 )
 def _compute_material_recycling_rate(data):
     return (
@@ -517,48 +502,22 @@ def _compute_material_recycling_rate(data):
 
 @register(
     name="Share of urban population",
-    units="%",
+    units="",
     required_variables={
         "Population|Urban",
         "Population",
     },  ## diferentiate features only for image and available for other models. One example is about endogenous/non-endogenous variables.
-    sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="11",
-        is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),
+    sdg_parameters=SdgParameters(is_indicator=False, number="11", is_main=False,),
 )
 def _compute_share_of_urban_population(data):
     return data["Population|Urban"].copy() / data["Population"].copy()
-
-
-## Already present for SDG11, but it is main indicators here in SDG12 ###
-@register(
-    name="Material recycling rate (plastics and chemichals)",  # rate is not possible. there is no total material comsumption
-    units="Mt/year",
-    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="12.5.1",
-        is_main=True,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),
-)
-def _compute_material_recycling_rate(data):
-    return (
-        data["Material recycling|Chemicals"].copy()
-        + data["Material recycling|Plastics"].copy()
-    )
 
 
 @register(
     name="Total food production",
     units="million t DM/yr",
     required_variables={"Agricultural Production|Non-Energy"},
-    sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="12",
-        is_main=False,  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
-    ),
+    sdg_parameters=SdgParameters(is_indicator=False, number="12", is_main=False,),
 )
 def _compute_total_food_production(data):
     return data["Agricultural Production|Non-Energy"].copy()

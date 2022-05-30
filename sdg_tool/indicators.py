@@ -50,6 +50,18 @@ class SdgParameters:
         splitted = self.number.split(".")
         self.goal_target = ".".join(splitted[:-1])
         self.sdg = splitted[0]
+        """
+        What does a target need?
+        Target can be relative or absolute
+        Target value could be able to be calculated by itself (inside a the instance of the class maybe?)
+            Relative targets need to be calculated because they depend on the indicator value in previous time-steps
+                brainstorming: Absolute targets like zero hunger can be considered as relative: 100% reduction in people at risk of hunger compared to any previous year
+        Target must have a target year (as first try: 2030, 2050, 2100)
+        Target must show their source (Target Space, UN SDG, Remind-MAgPIE, ourselves)
+        First to define the numerical target, and later to plot it on the figures 
+        What happens if one indicator is used for more than one SDG, and the related targets aer different for each SDG?
+            target calculation must be at the level of both SDG and Indicator
+        """
 
     def __str__(self) -> str:
         """string representation of this object"""

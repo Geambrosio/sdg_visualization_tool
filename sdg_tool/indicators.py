@@ -4,6 +4,7 @@ import re
 import inspect
 
 from matplotlib.pyplot import subplots
+from sdg_tool.targets import SdgAbsoluteTarget, SdgRelativeTarget, SdgTarget
 from xarray import DataArray, Dataset
 
 from .data import SdgData
@@ -37,6 +38,7 @@ class SdgParameters:
     number: str
     is_indicator: bool = True
     is_main: bool = False
+    target_list: List[SdgTarget] = field(default_factory=list)
     goal_target: str = field(init=False, repr=False)
     sdg: str = field(init=False, repr=False)
 
@@ -56,8 +58,8 @@ class SdgParameters:
         Target value could be able to be calculated by itself (inside a the instance of the class maybe?)
             Relative targets need to be calculated because they depend on the indicator value in previous time-steps
                 brainstorming: Absolute targets like zero hunger can be considered as relative: 100% reduction in people at risk of hunger compared to any previous year
-        Target must have a target year (as first try: 2030, 2050, 2100)
-        Target must show their source (Target Space, UN SDG, Remind-MAgPIE, ourselves)
+        ok Target must have a target year (as first try: 2030, 2050, 2100)
+        ok Target must show their source (Target Space, UN SDG, Remind-MAgPIE, ourselves)
         First to define the numerical target, and later to plot it on the figures 
         What happens if one indicator is used for more than one SDG, and the related targets aer different for each SDG?
             target calculation must be at the level of both SDG and Indicator
@@ -327,11 +329,15 @@ def _compute_forestland(data):
     name="Share of Forestland",
     units="",
     required_variables={"Land Cover|Forest", "Land Cover",},
-    sdg_parameters=[
-        SdgParameters(is_indicator=True, number="15.1.1", is_main=True),
-        SdgParameters(is_indicator=True, number="15.2.1", is_main=True),
-    ],
-    targets="No further decrease in forestland from current value. Target Space",
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="15.1.1",
+        is_main=True,
+        target_list=[
+            SdgRelativeTarget("van Vuuren et al., 2022", 2020, 2030, 1.0),
+            SdgRelativeTarget("van Vuuren et al. 2022", 2020, 2050, 1.0),
+        ],
+    ),
 )
 def _compute_share_of_forestland(data):
     return data["Land Cover|Forest"].copy() / data["Land Cover"].copy()
@@ -375,7 +381,26 @@ def _compute_agricultural_yields(data):
     name="Nitrogen Usage",
     units="Tg N/yr",
     required_variables={"Fertilizer Use|Nitrogen",},
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=[
+        SdgParameters(
+            is_indicator=False,
+            number="2",
+            is_main=False,
+            target_list=[
+                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90 * 10 ^ -5),
+                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90 * 10 ^ -5),
+            ],
+        ),
+        SdgParameters(
+            is_indicator=False,
+            number="15",
+            is_main=False,
+            target_list=[
+                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90.0 * 10 ^ -5),
+                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0 * 10 ^ -5),
+            ],
+        ),
+    ],
 )
 def _compute_nitrogen_use(data):
     return data["Fertilizer Use|Nitrogen"].copy()
@@ -386,11 +411,28 @@ def _compute_nitrogen_use(data):
     units="°C",
     required_variables={"Temperature|Global Mean",},
     sdg_parameters=[
-        SdgParameters(is_indicator=False, number="3", is_main=False,),
-        SdgParameters(is_indicator=False, number="11", is_main=False),
-        SdgParameters(is_indicator=False, number="13", is_main=True),
+        SdgParameters(
+            is_indicator=False, 
+            number="3", 
+            is_main=False,
+            target_list=[
+                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0)
+                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5)]),
+        SdgParameters(
+            is_indicator=False,
+            number="11",
+            is_main=False,
+            target_list=[
+                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0)
+                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5)]),
+        SdgParameters(
+            is_indicator=False,
+            number="13",
+            is_main=True,
+            target_list=[
+                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0)
+                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5)]),
     ],
-    targets="GMTI in 2100 < 2°C, from paris agreement. GMTI in 2100 < 1.5°C, from paris agreement",
 )
 def _compute_global_mean_temperature_increase(data):
     return data["Temperature|Global Mean"].copy()
@@ -427,7 +469,13 @@ def _compute_water_withdrawal(data):
     name="Proportion of population with access to electricity",
     units="",
     required_variables={"Population|Electricity Access", "Population"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="7.1.1", is_main=True,),
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="7.1.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 100)
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2050, 100)]),
 )
 def _compute_proportion_of_population_with_access_to_electricity(data):
     return data["Population|Electricity Access"].copy() / data["Population"].copy()

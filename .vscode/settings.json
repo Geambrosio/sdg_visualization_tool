@@ -2,7 +2,9 @@
     "cSpell.words": [
         "astype",
         "openpyxl",
-        "visu"
+        "Soergel",
+        "visu",
+        "Vuuren"
     ],
     "python.testing.pytestArgs": [
         "tests"

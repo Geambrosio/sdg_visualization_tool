@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from abc import ABC, abstractmethod
 
 
@@ -19,7 +19,7 @@ class SdgAbsoluteTarget(SdgTargetABC):
     target_goal: float
 
     def calc_target(self, indicator):
-        return tuple(self.target_year, self.target_goal)
+        return (self.target_year, self.target_goal)
 
 
 @dataclass
@@ -34,7 +34,7 @@ class SdgRelativeTarget(SdgTargetABC):
     target_goal: float
 
     def calc_target(self, indicator):
-        return tuple(
+        return (
             self.target_year,
             float(indicator.sel(Time=self.base_year)) * self.target_goal,
         )

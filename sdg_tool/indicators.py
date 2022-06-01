@@ -4,7 +4,7 @@ import re
 import inspect
 
 from matplotlib.pyplot import subplots
-from sdg_tool.targets import SdgAbsoluteTarget, SdgRelativeTarget, SdgTarget
+from sdg_tool.targets import SdgAbsoluteTarget, SdgRelativeTarget, SdgTargetABC
 from xarray import DataArray, Dataset
 
 from .data import SdgData
@@ -13,32 +13,32 @@ from .data import SdgData
 @dataclass
 class SdgParameters:
     """A dataclass that describes the SDG parameters
+    F
+        Parameters
+        ----------
+        number : str
+            The three part code that defines this parameter
+        is_indicator : bool
+            by default True
+        is_main : bool
+            by default False
 
-    Parameters
-    ----------
-    number : str
-        The three part code that defines this parameter
-    is_indicator : bool
-        by default True
-    is_main : bool
-        by default False
+        Examples
+        --------
 
-    Examples
-    --------
-
-    >>> SdgParameters("2.c.1")
-    >>> SdgParameters("15.1.1", False, False)
-    >>> SdgParameters(
-    ...     number = "15.1.1",
-    ...     is_indicator = False,
-    ...     is_main = False
-    ... )
+        >>> SdgParameters("2.c.1")
+        >>> SdgParameters("15.1.1", False, False)
+        >>> SdgParameters(
+        ...     number = "15.1.1",
+        ...     is_indicator = False,
+        ...     is_main = False
+        ... )
     """
 
     number: str
     is_indicator: bool = True
     is_main: bool = False
-    target_list: List[SdgTarget] = field(default_factory=list)
+    target_list: List[SdgTargetABC] = field(default_factory=list)
     goal_target: str = field(init=False, repr=False)
     sdg: str = field(init=False, repr=False)
 
@@ -146,14 +146,18 @@ class Indicator:
         for sdg_param in self.sdg_parameters:
             fig, ax = subplots()
 
-            indicator = data.get(self.name, self.compute(data))
-
-            indicator.sel(Region="World", Model="IMAGE 3.2").plot(
-                x="Time", hue="Scenario", ax=ax
+            indicator = data.get(self.name, self.compute(data)).sel(
+                Region="World", Model="IMAGE 3.2", drop=True
             )
-            if self.targets:
-                for t in self.targets:
-                    ax.scatter(t[0], t[1])
+
+            for target in sdg_param.target_list:
+                x_year, y_target = target.calc_target(
+                    indicator.isel(Scenario=0, drop=True)
+                )
+                ax.scatter(x_year, y_target, c="k")
+
+            indicator.plot(x="Time", hue="Scenario", ax=ax)
+
             ax.text(
                 x=0.01,
                 y=0.02,
@@ -328,7 +332,10 @@ def _compute_forestland(data):
 @register(
     name="Share of Forestland",
     units="",
-    required_variables={"Land Cover|Forest", "Land Cover",},
+    required_variables={
+        "Land Cover|Forest",
+        "Land Cover",
+    },
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="15.1.1",
@@ -346,7 +353,9 @@ def _compute_share_of_forestland(data):
 @register(
     name="Non-Energy Agricultural Production",
     units="million t DM/yr",
-    required_variables={"Agricultural Production|Non-Energy",},
+    required_variables={
+        "Agricultural Production|Non-Energy",
+    },
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
@@ -356,7 +365,10 @@ def _compute_non_energy_agricultural_production(data):
 @register(
     name="Agricultural Area (crops + pasture)",
     units="million ha",
-    required_variables={"Land Cover|Pasture", "Land Cover|Cropland",},
+    required_variables={
+        "Land Cover|Pasture",
+        "Land Cover|Cropland",
+    },
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
@@ -366,7 +378,11 @@ def _compute_agricultural_area(data):
 @register(
     name="Agricultural Yields (cereal + oilcrops + sugarcrops)",
     units="t DM/ha/yr",
-    required_variables={"Yield|Sugarcrops", "Yield|Oilcrops", "Yield|Cereal",},
+    required_variables={
+        "Yield|Sugarcrops",
+        "Yield|Oilcrops",
+        "Yield|Cereal",
+    },
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_yields(data):
@@ -380,15 +396,17 @@ def _compute_agricultural_yields(data):
 @register(
     name="Nitrogen Usage",
     units="Tg N/yr",
-    required_variables={"Fertilizer Use|Nitrogen",},
+    required_variables={
+        "Fertilizer Use|Nitrogen",
+    },
     sdg_parameters=[
         SdgParameters(
             is_indicator=False,
             number="2",
             is_main=False,
             target_list=[
-                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90 * 10 ^ -5),
-                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90 * 10 ^ -5),
+                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90 * 10**-5),
+                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90 * 10**-5),
             ],
         ),
         SdgParameters(
@@ -396,8 +414,8 @@ def _compute_agricultural_yields(data):
             number="15",
             is_main=False,
             target_list=[
-                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90.0 * 10 ^ -5),
-                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0 * 10 ^ -5),
+                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90.0 * 10**-5),
+                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0 * 10**-5),
             ],
         ),
     ],
@@ -409,29 +427,37 @@ def _compute_nitrogen_use(data):
 @register(
     name="Global Mean Temperature Increase",
     units="°C",
-    required_variables={"Temperature|Global Mean",},
+    required_variables={
+        "Temperature|Global Mean",
+    },
     sdg_parameters=[
         SdgParameters(
-            is_indicator=False, 
-            number="3", 
+            is_indicator=False,
+            number="3",
             is_main=False,
             target_list=[
-                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0)
-                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5)]),
+                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
+                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
+            ],
+        ),
         SdgParameters(
             is_indicator=False,
             number="11",
             is_main=False,
             target_list=[
-                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0)
-                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5)]),
+                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
+                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
+            ],
+        ),
         SdgParameters(
             is_indicator=False,
             number="13",
             is_main=True,
             target_list=[
-                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0)
-                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5)]),
+                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
+                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
+            ],
+        ),
     ],
 )
 def _compute_global_mean_temperature_increase(data):
@@ -474,8 +500,10 @@ def _compute_water_withdrawal(data):
         number="7.1.1",
         is_main=True,
         target_list=[
-            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 100)
-            SdgAbsoluteTarget("van Vuuren et al. 2022", 2050, 100)]),
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 100),
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2050, 100),
+        ],
+    ),
 )
 def _compute_proportion_of_population_with_access_to_electricity(data):
     return data["Population|Electricity Access"].copy() / data["Population"].copy()
@@ -485,7 +513,11 @@ def _compute_proportion_of_population_with_access_to_electricity(data):
     name="Primary energy intensity",
     units="EJ/billion US$2010",
     required_variables={"Primary Energy", "GDP|PPP"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="7.3.1", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="7.3.1",
+        is_main=False,
+    ),
 )
 def _compute_primary_energy_intensity(data):
     return data["Primary Energy"].copy() / data["GDP|PPP"].copy()
@@ -495,7 +527,11 @@ def _compute_primary_energy_intensity(data):
     name="CO2 price",
     units="US$2010/t CO2",
     required_variables={"Price|Carbon"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="7", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="7",
+        is_main=False,
+    ),
 )
 def _compute_co2_price(data):
     return data["Price|Carbon"].copy()
@@ -505,7 +541,11 @@ def _compute_co2_price(data):
     name="Bioenergy land-use share",
     units="",
     required_variables={"Land Cover|Cropland|Energy Crops", "Land Cover"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="7", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="7",
+        is_main=False,
+    ),
 )  # new test: if there is "share"in the indicator name, units must be "".
 def _compute_bioenergy_land_use_share(data):
     return data["Land Cover|Cropland|Energy Crops"].copy() / data["Land Cover"].copy()
@@ -515,7 +555,11 @@ def _compute_bioenergy_land_use_share(data):
     name="GDP growth per capita",
     units="%",
     required_variables={"GDP|PPP", "Population"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="8.1.1", is_main=True,),
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="8.1.1",
+        is_main=True,
+    ),
 )
 def _compute_gdp_growth_per_capita(data):
     return (
@@ -527,7 +571,11 @@ def _compute_gdp_growth_per_capita(data):
     name="GDP emission intensity",
     units="billion US$2010/Mt CO2-equiv",
     required_variables={"GDP|PPP", "Emissions|Kyoto Gases"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="9", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="9",
+        is_main=False,
+    ),
 )
 def _compute_gdp_emission_intensity(data):
     return data["GDP|PPP"].copy() / data["Emissions|Kyoto Gases"].copy()
@@ -537,7 +585,11 @@ def _compute_gdp_emission_intensity(data):
     name="Share of coal in energy mix",
     units="",
     required_variables={"Primary Energy|Coal", "Primary Energy"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="9", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="9",
+        is_main=False,
+    ),
 )
 def _share_of_coal_in_energy_mix(data):
     return data["Primary Energy|Coal"].copy() / data["Primary Energy"].copy()
@@ -548,8 +600,16 @@ def _share_of_coal_in_energy_mix(data):
     units="Mt/year",
     required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
     sdg_parameters=[
-        SdgParameters(is_indicator=False, number="11", is_main=False,),
-        SdgParameters(is_indicator=True, number="12.5.1", is_main=True,),
+        SdgParameters(
+            is_indicator=False,
+            number="11",
+            is_main=False,
+        ),
+        SdgParameters(
+            is_indicator=True,
+            number="12.5.1",
+            is_main=True,
+        ),
     ],  # Test suggestion for added indicators: if is_indicator = false, then is_main = False.
     # update: does not work!!! There are cases where it is not an original indicator but it is a main indicator.
 )
@@ -567,7 +627,11 @@ def _compute_material_recycling_rate(data):
         "Population|Urban",
         "Population",
     },  ## diferentiate features only for image and available for other models. One example is about endogenous/non-endogenous variables.
-    sdg_parameters=SdgParameters(is_indicator=False, number="11", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="11",
+        is_main=False,
+    ),
 )
 def _compute_share_of_urban_population(data):
     return data["Population|Urban"].copy() / data["Population"].copy()
@@ -577,7 +641,11 @@ def _compute_share_of_urban_population(data):
     name="Total food production",
     units="million t DM/yr",
     required_variables={"Agricultural Production|Non-Energy"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="12", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="12",
+        is_main=False,
+    ),
 )
 def _compute_total_food_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -587,7 +655,11 @@ def _compute_total_food_production(data):
     name="GDP",
     units="billion US$2010/yr",
     required_variables={"GDP|PPP"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="12", is_main=False,),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="12",
+        is_main=False,
+    ),
 )
 def _compute_gdp_(data):
     return data["GDP|PPP"].copy()

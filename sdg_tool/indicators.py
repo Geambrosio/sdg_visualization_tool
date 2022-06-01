@@ -6,14 +6,14 @@ from typing import Any, Callable, Dict, List, MutableMapping, Set
 
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
-from matplotlib.pyplot import subplots
+from matplotlib.pyplot import subplots, close
 from xarray import DataArray, Dataset
 
 from sdg_tool.targets import SdgAbsoluteTarget, SdgRelativeTarget, SdgTargetABC
 
 from .data import SdgData
 
-TARGET_COLORS = itertools.cycle("silver gray".split())
+TARGET_COLORS = itertools.cycle("gainsboro darkgrey".split())
 
 
 @dataclass
@@ -184,13 +184,29 @@ class Indicator:
             x_lim = ax.get_xlim()
             y_lim = ax.get_ylim()
 
+            rec_length = x_lim[-1] - x_year
+
+            if target.is_max_value:
+                rec_height = -(y_target - y_lim[0])
+            else:
+                rec_height = y_lim[-1] - y_target
+
             ax.add_patch(
                 Rectangle(
                     (x_year, y_target),
-                    x_lim[-1] - x_year,
-                    -(y_target - y_lim[0]),
+                    rec_length,
+                    rec_height,
                     color=color,
-                )
+                ),
+            )
+
+            ax.text(
+                x=0.99,
+                y=0.04,
+                s=str(target),
+                horizontalalignment="right",
+                verticalalignment="center",
+                transform=fig.transFigure,
             )
 
 
@@ -366,8 +382,20 @@ def _compute_forestland(data):
         number="15.1.1",
         is_main=True,
         target_list=[
-            SdgRelativeTarget("van Vuuren et al., 2022", 2020, 2030, 1.0),
-            SdgRelativeTarget("van Vuuren et al. 2022", 2020, 2050, 1.0),
+            SdgRelativeTarget(
+                "van Vuuren et al. 2022",
+                2020,
+                2030,
+                1.0,
+                False,
+            ),
+            SdgRelativeTarget(
+                "van Vuuren et al. 2022",
+                2020,
+                2050,
+                1.0,
+                False,
+            ),
         ],
     ),
 )
@@ -525,8 +553,18 @@ def _compute_water_withdrawal(data):
         number="7.1.1",
         is_main=True,
         target_list=[
-            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 1),
-            SdgAbsoluteTarget("van Vuuren et al. 2022", 2050, 1),
+            SdgAbsoluteTarget(
+                "van Vuuren et al. 2022",
+                2030,
+                1,
+                False,
+            ),
+            SdgAbsoluteTarget(
+                "van Vuuren et al. 2022",
+                2050,
+                1,
+                False,
+            ),
         ],
     ),
 )
@@ -758,6 +796,10 @@ def plot_all(sdg_data: SdgData, fig_file_name: str = None):
                 fig,
                 ax,
             )
+
+            ax.set_title("Model = IMAGE 3.2")
+
+            fig.tight_layout()
 
             fig.savefig(pp, format="pdf")
 

@@ -146,27 +146,30 @@ class Indicator:
         for sdg_param in self.sdg_parameters:
             fig, ax = subplots()
 
-            indicator = data.get(self.name, self.compute(data)).sel(
-                Region="World", Model="IMAGE 3.2", drop=True
-            )
+            self.plot_on_ax(data, sdg_param, ax)
 
-            for target in sdg_param.target_list:
-                x_year, y_target = target.calc_target(
-                    indicator.isel(Scenario=0, drop=True)
-                )
-                ax.scatter(x_year, y_target, c="k")
-
-            indicator.plot(x="Time", hue="Scenario", ax=ax)
-
-            ax.text(
-                x=0.01,
-                y=0.02,
-                s=str(sdg_param),
-                horizontalalignment="left",
-                verticalalignment="center",
-                transform=fig.transFigure,
-            )
             fig.show()
+
+    def plot_on_ax(self, data, sdg_param, ax):
+
+        indicator = data.get(self.name, self.compute(data)).sel(
+            Region="World", Model="IMAGE 3.2", drop=True
+        )
+
+        for target in sdg_param.target_list:
+            x_year, y_target = target.calc_target(indicator.isel(Scenario=0, drop=True))
+            ax.scatter(x_year, y_target, c="k")
+
+        indicator.plot(x="Time", hue="Scenario", ax=ax)
+
+        ax.text(
+            x=0.01,
+            y=0.02,
+            s=str(sdg_param),
+            horizontalalignment="left",
+            verticalalignment="center",
+            # transform=fig.transFigure,
+        )
 
 
 default_indicators = {}
@@ -703,7 +706,15 @@ def get_requirements_intersection(
     return result
 
 
-def plot_all(sdg_data: SdgData):
+def count_necessary_figures(indicators: dict) -> int:
+    count = 0
+    for indicator in indicators.values():
+        for sdg_param in indicator.sdg_parameters:
+            count += 1
+    return count
+
+
+def plot_all(sdg_data: SdgData, fig_file_name: str = None):
     """Plot all indicators in a given container
 
     Parameters
@@ -711,5 +722,26 @@ def plot_all(sdg_data: SdgData):
     sdg_data : SdgData
         Container of indicators
     """
+
+    num_of_figs = count_necessary_figures(sdg_data.indicators)
+
+    fig, ax = subplots(
+        nrows=num_of_figs,
+        ncols=1,
+        figsize=(20, 10 * num_of_figs),
+    )
+
+    counter = 0
     for indicator in sdg_data.indicators.values():
-        indicator.plot(sdg_data.data)
+        for sdg_param in indicator.sdg_parameters:
+            indicator.plot_on_ax(
+                sdg_data.data,
+                sdg_param,
+                ax[counter],
+            )
+            counter += 1
+
+    if fig_file_name is None:
+        fig.show()
+    else:
+        fig.savefig(fig_file_name)

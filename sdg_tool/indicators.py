@@ -4,6 +4,8 @@ import re
 import inspect
 
 from matplotlib.pyplot import subplots
+from matplotlib.backends.backend_pdf import PdfPages
+
 from sdg_tool.targets import SdgAbsoluteTarget, SdgRelativeTarget, SdgTargetABC
 from xarray import DataArray, Dataset
 
@@ -146,11 +148,11 @@ class Indicator:
         for sdg_param in self.sdg_parameters:
             fig, ax = subplots()
 
-            self.plot_on_ax(data, sdg_param, ax)
+            self.plot_on_ax(data, sdg_param, fig, ax)
 
             fig.show()
 
-    def plot_on_ax(self, data, sdg_param, ax):
+    def plot_on_ax(self, data, sdg_param, fig, ax):
 
         indicator = data.get(self.name, self.compute(data)).sel(
             Region="World", Model="IMAGE 3.2", drop=True
@@ -164,11 +166,11 @@ class Indicator:
 
         ax.text(
             x=0.01,
-            y=0.02,
+            y=0.04,
             s=str(sdg_param),
             horizontalalignment="left",
             verticalalignment="center",
-            # transform=fig.transFigure,
+            transform=fig.transFigure,
         )
 
 
@@ -723,25 +725,26 @@ def plot_all(sdg_data: SdgData, fig_file_name: str = None):
         Container of indicators
     """
 
-    num_of_figs = count_necessary_figures(sdg_data.indicators)
+    if fig_file_name is not None:
+        pp = PdfPages(fig_file_name)
 
-    fig, ax = subplots(
-        nrows=num_of_figs,
-        ncols=1,
-        figsize=(20, 10 * num_of_figs),
-    )
-
-    counter = 0
     for indicator in sdg_data.indicators.values():
         for sdg_param in indicator.sdg_parameters:
+            fig, ax = subplots()
+
             indicator.plot_on_ax(
                 sdg_data.data,
                 sdg_param,
-                ax[counter],
+                fig,
+                ax,
             )
-            counter += 1
 
-    if fig_file_name is None:
-        fig.show()
-    else:
-        fig.savefig(fig_file_name)
+            fig.savefig(pp, format="pdf")
+
+        if fig_file_name is None:
+            fig.show()
+        else:
+            fig.savefig(pp, format="pdf")
+
+    if fig_file_name is not None:
+        pp.close()

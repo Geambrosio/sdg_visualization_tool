@@ -46,11 +46,25 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
             .to_dataset("Variable")
         )
 
+        try:
+            details = read_excel(
+                filename_or_obj, sheet_name="variable_definitions_Full", index_col=2
+            )
+        except Exception:
+            details = None
+
         if drop_variables is not None:
             ds = ds.drop(drop_variables)
 
         for key, da in ds.data_vars.items():
-            da.attrs["units"] = self._get_unit(df, key)
+            try:
+                units = details["Unit"][key]
+                definition = details["Definition"][key]
+            except Exception:
+                units = self._get_unit(df, key)
+                definition = None
+            da.attrs["units"] = units
+            da.attrs["definition"] = definition
 
         ds = ds.assign_coords(Time=ds.Time.astype(int))
 

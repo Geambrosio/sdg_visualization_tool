@@ -37,6 +37,7 @@ setuptools.setup(
         "iam-units==2021.11.12",
         "pint-xarray>=0.2.1",
         "tqdm>=4.62",
+        "loguru>=0.5.3",
     ],
     extras_require=extras_require,
     tests_require=["pytest"],

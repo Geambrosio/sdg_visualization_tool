@@ -26,8 +26,12 @@ class SdgData(MutableMapping):
           units aware computations.
     """
 
-    data: MutableMapping = field(default_factory=dict)
-    indicators: MutableMapping = field(default_factory=dict)
+    data: MutableMapping = field(
+        default_factory=dict
+    )  # these are the arguments necessary to create an instance of the class SdgData
+    indicators: MutableMapping = field(
+        default_factory=dict
+    )  # these are the arguments necessary to create an instance of the class SdgData
 
     """
     from here below, everything works as a dictionary

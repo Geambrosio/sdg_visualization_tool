@@ -10,7 +10,7 @@ from pathlib import Path
 import xarray as xr
 
 import sdg_tool as sdg
-from sdg_tool.indicators import default_indicators
+from sdg_tool.indicators import default_indicators, dump_indicators_to_json
 
 
 def main():
@@ -46,3 +46,5 @@ def main():
             df.insert(loc=4, column="Unit", value=da.attrs["unit"])
             df.to_csv(csv_file, index=False, header=include_header)
             include_header = False
+
+    dump_indicators_to_json(input_file_path.with_suffix(".json"))

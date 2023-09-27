@@ -1,13 +1,14 @@
 import inspect
 import itertools
+import json
 import re
+from pathlib import Path
 from loguru import logger
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, MutableMapping, Set
-
+from typing import Any, Callable, Dict, List, MutableMapping, Optional, Set
+from pydantic import BaseModel, ConfigDict, computed_field, validator, Field
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
-from matplotlib.pyplot import subplots, close
+from matplotlib.pyplot import subplots
 from xarray import DataArray, Dataset
 
 from sdg_tool.targets import SdgAbsoluteTarget, SdgRelativeTarget, SdgTargetABC
@@ -17,60 +18,48 @@ from .data import SdgData
 TARGET_COLORS = itertools.cycle("gainsboro darkgrey".split())
 
 
-@dataclass
-class SdgParameters:
+class SdgParameters(BaseModel):
     """A dataclass that describes the SDG parameters
-    F
-        Parameters
-        ----------
-        number : str
-            The three part code that defines this parameter
-        is_indicator : bool
-            by default True
-        is_main : bool
-            by default False
 
-        Examples
-        --------
+    Parameters
+    ----------
+    number : str
+        The three part code that defines this parameter
+    is_indicator : bool
+        by default True
+    is_main : bool
+        by default False
 
-        >>> SdgParameters("2.c.1")
-        >>> SdgParameters("15.1.1", False, False)
-        >>> SdgParameters(
-        ...     number = "15.1.1",
-        ...     is_indicator = False,
-        ...     is_main = False
-        ... )
+    Examples
+    --------
+
+    >>> SdgParameters("2.c.1")
+    >>> SdgParameters("15.1.1", False, False)
+    >>> SdgParameters(
+    ...     number = "15.1.1",
+    ...     is_indicator = False,
+    ...     is_main = False
+    ... )
     """
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
     number: str
     is_indicator: bool = True
     is_main: bool = False
-    target_list: List[SdgTargetABC] = field(default_factory=list)
-    goal_target: str = field(init=False, repr=False)
-    sdg: str = field(init=False, repr=False)
+    target_list: List[SdgTargetABC] = Field(default_factory=list)
 
-    def __post_init__(self):
-        """Here are included the operations that need to take place
-        after the initialization, remember that dataclass handle
-        __init__ method automatically
-        """
-        # TODO: Somehow validate the value provided for number
-        #       maybe check if len(splitted) == 3?
+    @computed_field
+    @property
+    def goal_target(self) -> str:
         splitted = self.number.split(".")
-        self.goal_target = ".".join(splitted[:-1])
-        self.sdg = splitted[0]
-        """
-        What does a target need?
-        Target can be relative or absolute
-        Target value could be able to be calculated by itself (inside a the instance of the class maybe?)
-            Relative targets need to be calculated because they depend on the indicator value in previous time-steps
-                brainstorming: Absolute targets like zero hunger can be considered as relative: 100% reduction in people at risk of hunger compared to any previous year
-        ok Target must have a target year (as first try: 2030, 2050, 2100)
-        ok Target must show their source (Target Space, UN SDG, Remind-MAgPIE, ourselves)
-        First to define the numerical target, and later to plot it on the figures 
-        What happens if one indicator is used for more than one SDG, and the related targets aer different for each SDG?
-            target calculation must be at the level of both SDG and Indicator
-        """
+        return ".".join(splitted[:-1])
+
+    @computed_field
+    @property
+    def sdg(self) -> str:
+        splitted = self.number.split(".")
+        return splitted[0]
 
     def __str__(self) -> str:
         """string representation of this object"""
@@ -88,8 +77,7 @@ to the mutable mapping (array.DataArray, for instance)
 """
 
 
-@dataclass
-class Indicator:
+class Indicator(BaseModel):
     """A dataclass that describes a given Indicator and indicates
     how to compute and plot it. Units are included thanks to the Python
     package Pint, so they can be checked for consistency at runtime
@@ -108,9 +96,6 @@ class Indicator:
         SDG parameters attached to it
     equation : IndicatorEquation
         Function used to compute it
-    targets : list
-        Targets associated with this indicator,
-        default is an empty list
 
     Notes
     -----
@@ -123,13 +108,15 @@ class Indicator:
     unit: str
     required_variables: set
     sdg_parameters: List[SdgParameters]
-    equation: IndicatorEquation = field(repr=False)
-    targets: list = field(default_factory=list)
+    equation: IndicatorEquation = Field(repr=False, exclude=True)
     definition: str | None = None
+    weight: Optional[str] = None
 
-    def __post_init__(self):
-        if not isinstance(self.sdg_parameters, list):
-            self.sdg_parameters = [self.sdg_parameters]
+    @validator("sdg_parameters", pre=True)
+    def _validate_sdg_parameters(cls, value):
+        if not isinstance(value, list):
+            value = [value]
+        return value
 
     def compute(self, data: Dataset) -> DataArray:
         """Compute this it by calling its equation
@@ -238,6 +225,23 @@ default_indicators = {}
 """The default indicators provided by this package are stored here"""
 
 
+def dump_indicators_to_json(path: Path):
+    """Dump the default indicators to a JSON file
+
+    Parameters
+    ----------
+    path : Path
+        Path to the JSON file
+    """
+    result = {
+        key: json.loads(value.model_dump_json(exclude=["name"]))
+        for key, value in default_indicators.items()
+    }
+
+    with open(path, "w") as f:
+        json.dump(result, f, indent=4)
+
+
 def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
     """This is a helper function that gets the set of variables required
     to compute a given function. This method uses regular expressions to
@@ -299,8 +303,7 @@ def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
         flags=re.VERBOSE,
     )
 
-    required_variables = get_var_names.findall(
-        clean_comments(get_source(function)))
+    required_variables = get_var_names.findall(clean_comments(get_source(function)))
 
     if not required_variables:
         raise ValueError(
@@ -365,8 +368,7 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
         # required_variables is computed automatically
         # when not provided as an argument
         if "required_variables" not in kwargs:
-            kwargs["required_variables"] = _get_requirements_from_function(
-                function)
+            kwargs["required_variables"] = _get_requirements_from_function(function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
@@ -377,10 +379,8 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     name="Food Price Index",
     definition="Food Price index for non-energy crops and livestock",
     unit="index (2020 = 1)",
-    required_variables={
-        "Price|Agriculture|Non-Energy Crops and Livestock|Index"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True, number="2.c.1", is_main=False),
+    required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
@@ -391,8 +391,7 @@ def _compute_food_price(data):
     definition="weighted average price index of livestock",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Livestock|Index"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
@@ -403,8 +402,7 @@ def _compute_food_price(data):
     definition="weighted average price index of Non-Energy Crops",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
@@ -458,8 +456,7 @@ def _compute_share_of_forestland(data):
     required_variables={
         "Agricultural Production|Non-Energy",
     },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -473,12 +470,16 @@ def _compute_non_energy_agricultural_production(data):
         "Land Cover|Cropland",
     },
     sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False, target_list=[
+        is_indicator=False,
+        number="2",
+        is_main=False,
+        target_list=[
             # Add reference Willett EAT-Lancet
             # https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(18)31788-4/fulltext
             # target year should be 1st year of estimation because its a planetary boundary
             SdgAbsoluteTarget("Willett et al. 2019", 2005, 13.0),
-        ],),
+        ],
+    ),
 )
 def _compute_agricultural_area(data):
     return data["Land Cover|Cropland"].copy()
@@ -493,8 +494,7 @@ def _compute_agricultural_area(data):
         "Land Cover|Cropland",
         "Land Cover",
     },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
     return (
@@ -744,8 +744,7 @@ def _share_of_coal_in_energy_mix(data):
     # rate is not possible. there is no total material comsumption
     name="Material recycling rate (plastics and chemicals)",
     unit="Mt/year",
-    required_variables={"Material recycling|Chemicals",
-                        "Material recycling|Plastics"},
+    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
     sdg_parameters=[
         SdgParameters(
             is_indicator=False,
@@ -852,8 +851,7 @@ def _compute_drinking_water_(data):
 )
 def _compute_energy_demand_public_transport_pc_(data):
     return (
-        data["Final Energy|Transportation|Passenger"].copy() /
-        data["Population"].copy()
+        data["Final Energy|Transportation|Passenger"].copy() / data["Population"].copy()
     )
 
 
@@ -1018,12 +1016,12 @@ def _share_of_food_waste(data):
         is_indicator=False,
         number="13",
         is_main=False,
-         target_list=[
-             # What is the original source of this target?
-             SdgAbsoluteTarget("UNFCCC, 2015", 2100, 1.9),
-             # What is the original source of this target?
-             # SdgAbsoluteTarget("find source", 2100, 2.6),
-         ],
+        target_list=[
+            # What is the original source of this target?
+            SdgAbsoluteTarget("UNFCCC, 2015", 2100, 1.9),
+            # What is the original source of this target?
+            # SdgAbsoluteTarget("find source", 2100, 2.6),
+        ],
     ),
 )
 def _radiative_forcing(data):
@@ -1098,6 +1096,7 @@ def _share_population_drinking_water(data):
 def _population_risk_hunger(data):
     return data["Population|Risk of Hunger"].copy()
 
+
 # remember to create a template for the SDG tool to be used in the RT. I only need variable name and unit for it
 
 
@@ -1105,8 +1104,7 @@ def _population_risk_hunger(data):
     name="Gini Inequality Index ",
     definition="Gini coefficient",
     unit="%",  # double check
-    required_variables={
-        "Inequality index|Gini"},
+    required_variables={"Inequality index|Gini"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="10",
@@ -1121,8 +1119,7 @@ def _gini(data):
     name="Industrial CO2 Emissions intensity (per US$)",
     definition="Industry and Industrial Processes CO2 emission per unit of value added",
     unit="Mt CO2/yr/US$",  # double check
-    required_variables={
-        "Emissions|CO2|Industry and Industrial Processes", "GDP|PPP"},
+    required_variables={"Emissions|CO2|Industry and Industrial Processes", "GDP|PPP"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="9.4.1",
@@ -1130,15 +1127,17 @@ def _gini(data):
     ),
 )
 def _co2_industry_emiss_intensity(data):
-    return data["Emissions|CO2|Industry and Industrial Processes"].copy()/data["GDP|PPP"].copy()
+    return (
+        data["Emissions|CO2|Industry and Industrial Processes"].copy()
+        / data["GDP|PPP"].copy()
+    )
 
 
 @register(
     name="BII Plants",
     definition="Terrestrial Biodiversity Intactness Index for plants (based on land use)",
     unit="%",
-    required_variables={
-        "Terrestrial Biodiversity|BII"},
+    required_variables={"Terrestrial Biodiversity|BII"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="15",
@@ -1156,8 +1155,7 @@ def _co2_industry_emiss_intensity(data):
     name="MSA Plants",
     definition="Terrestrial Biodiversity for plants - Mean Species Abundance (based on land use, nitrogen deposition and climate change)",
     unit="%",
-    required_variables={
-        "Terrestrial Biodiversity|MSA"},
+    required_variables={"Terrestrial Biodiversity|MSA"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="15",
@@ -1200,8 +1198,7 @@ def get_requirements_intersection(
     for key, indicator in indicators.items():
         if key == name:
             continue
-        intersection = required_variables.intersection(
-            indicator.required_variables)
+        intersection = required_variables.intersection(indicator.required_variables)
         if intersection:
             result[key] = intersection
     return result

@@ -35,6 +35,7 @@ setuptools.setup(
         "dask>=2022.4",
         "Pint==0.18",
         "iam-units==2021.11.12",
+        "pydantic>=2.4.0",
         "pint-xarray>=0.2.1",
         "tqdm>=4.62",
         "loguru>=0.5.3",

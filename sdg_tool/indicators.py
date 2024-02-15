@@ -276,7 +276,8 @@ def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
         flags=re.VERBOSE,
     )
 
-    required_variables = get_var_names.findall(clean_comments(get_source(function)))
+    required_variables = get_var_names.findall(
+        clean_comments(get_source(function)))
 
     if not required_variables:
         raise ValueError(
@@ -341,7 +342,8 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
         # required_variables is computed automatically
         # when not provided as an argument
         if "required_variables" not in kwargs:
-            kwargs["required_variables"] = _get_requirements_from_function(function)
+            kwargs["required_variables"] = _get_requirements_from_function(
+                function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
@@ -351,8 +353,10 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 @register(
     name="Food Price (non-energy crops and livestock)",
     units="index (2010 = 1)",
-    required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    required_variables={
+        "Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
@@ -364,7 +368,7 @@ def _compute_food_price(data):
     required_variables={"Land Cover|Forest"},
     sdg_parameters=SdgParameters(
         is_indicator=False, number="15", is_main=False
-    ),  #  test suggestion: if is_indicator = True, number must be: x.x.x
+    ),  # test suggestion: if is_indicator = True, number must be: x.x.x
     #  add functionality to select main indicators per project, not just defined by PICASSO team
 )
 def _compute_forestland(data):
@@ -410,7 +414,8 @@ def _compute_share_of_forestland(data):
     required_variables={
         "Agricultural Production|Non-Energy",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -423,7 +428,8 @@ def _compute_non_energy_agricultural_production(data):
         "Land Cover|Pasture",
         "Land Cover|Cropland",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
     return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
@@ -437,7 +443,8 @@ def _compute_agricultural_area(data):
         "Yield|Oilcrops",
         "Yield|Cereal",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_yields(data):
     return (
@@ -660,9 +667,11 @@ def _share_of_coal_in_energy_mix(data):
 
 
 @register(
-    name="Material recycling rate (plastics and chemicals)",  # rate is not possible. there is no total material comsumption
+    # rate is not possible. there is no total material comsumption
+    name="Material recycling rate (plastics and chemicals)",
     units="Mt/year",
-    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
+    required_variables={"Material recycling|Chemicals",
+                        "Material recycling|Plastics"},
     sdg_parameters=[
         SdgParameters(
             is_indicator=False,
@@ -690,7 +699,7 @@ def _compute_material_recycling_rate(data):
     required_variables={
         "Population|Urban",
         "Population",
-    },  ## diferentiate features only for image and available for other models. One example is about endogenous/non-endogenous variables.
+    },  # diferentiate features only for image and available for other models. One example is about endogenous/non-endogenous variables.
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="11",
@@ -762,7 +771,8 @@ def _compute_drinking_water_(data):
 )
 def _compute_energy_demand_public_transport_pc_(data):
     return (
-        data["Final Energy|Transportation|Passenger"].copy() / data["Population"].copy()
+        data["Final Energy|Transportation|Passenger"].copy() /
+        data["Population"].copy()
     )
 
 
@@ -827,6 +837,142 @@ def _compute_energy_demand_(data):
     return data["Final Energy"].copy() / data["Population"].copy()
 
 
+@register(
+    name="Share of population with sanitation access",
+    units="",
+    required_variables={"Population|Sanitation Acces", "Population"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="6.2.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 1.0),
+        ],
+    ),
+)
+def _share_of_pop_sanitation_access(data):
+    return data["Population|Sanitation Acces"].copy() / data["Population"].copy()
+
+
+@register(
+    name="Share of population with electricity access",
+    units="",
+    required_variables={"Population|Electricity Access", "Population"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="7.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 1.0),
+        ],
+    ),
+)
+def _share_of_pop_electricity_access(data):
+    return data["Population|Electricity Access"].copy() / data["Population"].copy()
+
+
+@register(
+    name="Share of population relying on solid fuels",
+    units="",
+    required_variables={"Population|Relying on Solid Fuels", "Population"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="7.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 0.0),
+        ],
+    ),
+)
+def _share_of_pop_solid_fuels(data):
+    return data["Population|Electricity Access"].copy() / data["Population"].copy()
+
+
+@register(
+    name="Share of food waste",
+    units="",
+    required_variables={"Food Demand", "Food waste"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="12.3.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 0.15),
+        ],
+    ),
+)
+def _share_of_food_waste(data):
+    return data["Food waste"].copy() / data["Food Demand"].copy()
+
+
+@register(
+    name="Radiative forcing",
+    units="W/m2",
+    required_variables={"Forcing"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="13",
+        is_main=False,
+        #  target_list=[
+        #      SdgAbsoluteTarget("find source", 2100, 1.9),
+        #  ],
+    ),
+)
+def _radiative_forcing(data):
+    return data["Forcing"].copy()
+
+
+@register(
+    name="Area under water scarcity",
+    units="million ha",
+    required_variables={"Water Scarcity|Area"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="6.4.2",
+        is_main=True,
+        #  target_list=[
+        #      SdgAbsoluteTarget("find source", 2100, 1.9),
+        #  ],
+    ),
+)
+def _area_water_scarcity(data):
+    return data["Water Scarcity|Area"].copy()
+
+
+@register(
+    name="Population under water scarcity",
+    units="million",
+    required_variables={"Water Scarcity|Population"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="6.4.2",
+        is_main=True,
+        #  target_list=[
+        #      SdgAbsoluteTarget("find source", 2100, 1.9),
+        #  ],
+    ),
+)
+def _area_water_scarcity(data):
+    return data["Water Scarcity|Population"].copy()
+
+
+@register(
+    name="Share of population with access to drinking water",
+    units="",
+    required_variables={"Population|Drinking Water Access", "Population"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="6.1.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 1.0),
+        ],
+    ),
+)
+def _share_population_drinking_water(data):
+    return data["Population|Drinking Water Access"].copy() / data["Population"].copy()
+
+
 # stopped here
 
 
@@ -859,7 +1005,8 @@ def get_requirements_intersection(
     for key, indicator in indicators.items():
         if key == name:
             continue
-        intersection = required_variables.intersection(indicator.required_variables)
+        intersection = required_variables.intersection(
+            indicator.required_variables)
         if intersection:
             result[key] = intersection
     return result

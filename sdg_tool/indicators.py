@@ -148,6 +148,26 @@ class Indicator:
         result.attrs["units"] = self.units
         return result
 
+    def requirements_are_met(self, data: Dataset) -> bool:
+        """Check if the required variables are available
+        in the provided data
+
+        Parameters
+        ----------
+        data : Dataset
+            Data to check for the required variables
+
+        Returns
+        -------
+        bool
+            True if all required variables are available
+        """
+        return bool(self.missing_variables(data))
+
+    def missing_variables(self, data: Dataset) -> Set[str]:
+
+        return {r for r in self.required_variables if r not in data}
+
     def plot(self, data):
         """Plot this indicator (compute it if necessary)"""
         for sdg_param in self.sdg_parameters:
@@ -276,8 +296,7 @@ def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
         flags=re.VERBOSE,
     )
 
-    required_variables = get_var_names.findall(
-        clean_comments(get_source(function)))
+    required_variables = get_var_names.findall(clean_comments(get_source(function)))
 
     if not required_variables:
         raise ValueError(
@@ -342,8 +361,7 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
         # required_variables is computed automatically
         # when not provided as an argument
         if "required_variables" not in kwargs:
-            kwargs["required_variables"] = _get_requirements_from_function(
-                function)
+            kwargs["required_variables"] = _get_requirements_from_function(function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
@@ -353,10 +371,8 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 @register(
     name="Food Price (non-energy crops and livestock)",
     units="index (2010 = 1)",
-    required_variables={
-        "Price|Agriculture|Non-Energy Crops and Livestock|Index"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True, number="2.c.1", is_main=False),
+    required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
@@ -414,8 +430,7 @@ def _compute_share_of_forestland(data):
     required_variables={
         "Agricultural Production|Non-Energy",
     },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -428,8 +443,7 @@ def _compute_non_energy_agricultural_production(data):
         "Land Cover|Pasture",
         "Land Cover|Cropland",
     },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
     return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
@@ -443,8 +457,7 @@ def _compute_agricultural_area(data):
         "Yield|Oilcrops",
         "Yield|Cereal",
     },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_yields(data):
     return (
@@ -670,8 +683,7 @@ def _share_of_coal_in_energy_mix(data):
     # rate is not possible. there is no total material comsumption
     name="Material recycling rate (plastics and chemicals)",
     units="Mt/year",
-    required_variables={"Material recycling|Chemicals",
-                        "Material recycling|Plastics"},
+    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
     sdg_parameters=[
         SdgParameters(
             is_indicator=False,
@@ -771,8 +783,7 @@ def _compute_drinking_water_(data):
 )
 def _compute_energy_demand_public_transport_pc_(data):
     return (
-        data["Final Energy|Transportation|Passenger"].copy() /
-        data["Population"].copy()
+        data["Final Energy|Transportation|Passenger"].copy() / data["Population"].copy()
     )
 
 
@@ -1005,8 +1016,7 @@ def get_requirements_intersection(
     for key, indicator in indicators.items():
         if key == name:
             continue
-        intersection = required_variables.intersection(
-            indicator.required_variables)
+        intersection = required_variables.intersection(indicator.required_variables)
         if intersection:
             result[key] = intersection
     return result
@@ -1040,7 +1050,7 @@ def plot_all(sdg_data: SdgData, fig_file_name: str = None):
 
         if missing_variables:
             logger.warning(
-                f"It was not possible to compute {indicator=} because of {missing_variables=}"
+                f"It was not possible to compute indicator='{indicator.name}' because of {missing_variables=}"
             )
             continue
 

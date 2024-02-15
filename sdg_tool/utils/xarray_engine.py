@@ -39,6 +39,9 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
             read_function = partial(read_excel, sheet_name="data")
         df = read_function(filename_or_obj)
 
+        if "SDG" in df.columns:
+            del df["SDG"]
+
         ds = (
             df.pivot_table(index="Model Scenario Region Variable".split())
             .to_xarray()

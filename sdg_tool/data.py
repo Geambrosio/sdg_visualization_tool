@@ -93,3 +93,10 @@ class SdgData(MutableMapping):
             # fnmatch is more robust for searching
             # e.i, can check a word in the begin of the variable name
             yield from pattern_filter(self.keys(), pattern)
+
+    def report_missing(self):
+        """Report missing data in the dataset"""
+        for indicator in self.indicators.values():
+            missing = indicator.missing_variables(self.data)
+            if missing:
+                print("'{}': {}".format(indicator.name, missing))

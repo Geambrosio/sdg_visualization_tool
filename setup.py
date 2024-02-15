@@ -45,5 +45,6 @@ setuptools.setup(
         "xarray.backends": [
             "reporting-tool=sdg_tool.utils.xarray_engine:ReportingToolsBackendEntrypoint"
         ],
+        "console_scripts": ["sdg=sdg_tool.main:main"],
     },
 )

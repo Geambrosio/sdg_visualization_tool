@@ -1,82 +1,79 @@
+"""Set the data structure used across the package."""
+
+from __future__ import annotations
+
 from collections.abc import MutableMapping
 from dataclasses import dataclass, field
 from fnmatch import filter as pattern_filter
-from typing import MutableMapping
 
 
 @dataclass
 class SdgData(MutableMapping):
     """
-    A mutable mapping (dict like) container that holds all variables loaded
-    from a dataset (often multiple excel files) and the indicators
-    computed from them.
+    A mutable mapping (dict like) container that holds all variables.
+
+    The dataset containing the variables is often loaded from excel files,
+    and the indicators are computed from them.
+
+    Parameters
+    ----------
+    data : MutableMapping, optional
+        A dictionary-like object that holds the variables.
+    indicators : MutableMapping, optional
+        A dictionary-like object that holds the indicators.
 
     Notes
     -----
-    The interoperation between variables and indicators
-    computed from them is still under development.
+    The coupling between variables and indicators computed from them is still
+    under development.
 
     Some open questions are:
         - Should the indicators be computed at initialization or on-demand?
         - Should the mapping protocols cover both dataset and indicators
           in this class?
         - Should we support multiple datasets formats?
-          Only Xarray is planed for now, given its funcionalities to handle
+          Only Xarray is planned for now, given its functionalities to handle
           multi-dimensional data and its integration with Pint for
           units aware computations.
     """
 
-    data: MutableMapping = field(
-        default_factory=dict
-    )  # these are the arguments necessary to create an instance of the class SdgData
-    indicators: MutableMapping = field(
-        default_factory=dict
-    )  # these are the arguments necessary to create an instance of the class SdgData
-
-    """
-    from here below, everything works as a dictionary
-    """
+    data: MutableMapping = field(default_factory=dict)
+    indicators: MutableMapping = field(default_factory=dict)
 
     def __contains__(self, key):
-        # check if data contains one variable (use: "string" in data = False) protocol: in
-        # When cheking if a variable is in our class, should we look just at data our also at indicators?
+        """Delegate the `in` operator to the `data` attribute."""
         return key in self.data
 
     def __delitem__(self, key):
-        # (use: del data["test"]) protocol: del
+        """Delegate the `del` operator to the `data` attribute."""
         del self.data[key]
 
     def __getitem__(self, key):
-        # returns one item in the dataset. protocol: ["key"]
+        """Delegate the `[]` operator to the `data` attribute."""
         return self.data[key]
 
     def __iter__(self):
-        # make the object iterable (for). protocol: for "key" in object
+        """Delegate the `for` operator to the `data` attribute."""
         return iter(self.data)
 
     def __len__(self):
-        # protocol: len
+        """Delegate the `len` operator to the `data` attribute."""
         return len(self.data)
 
     def __setitem__(self, key, value):
-        # create a new item (key and value inside a dict). protocol: = (e.i: test_object["population"] = 0)
+        """Delegate the `[]` operator to the `data` attribute."""
         self.data[key] = value
 
-    """
-    up to here, we made everything work as a dict. 
-    below here, are the personalized methods for our tool
-    """
-
-    def search_var(self, name: str = None, pattern: str = None):
-        """Search for variable names (keys) in this container
+    def search_var(self, name: str | None = None, pattern: str | None = None):
+        """Search for variable names (keys) in this container.
 
         Parameters
         ----------
         name : str, optional
             Checks for variable names that contains `name`, by default None
         pattern : str, optional
-            Checks for variable names that match `pattern`. This method provides
-            support for Unix shell-style wildcards (like `*`, `?`, `[seq]`
+            Checks for variable names that match `pattern`. This method
+            supports Unix shell-style wildcards (like `*`, `?`, `[seq]`
             and `[!seq]`), which are not the same as regular expressions,
             by default None
 
@@ -99,4 +96,4 @@ class SdgData(MutableMapping):
         for indicator in self.indicators.values():
             missing = indicator.missing_variables(self.data)
             if missing:
-                print("'{}': {}".format(indicator.name, missing))
+                print(f"'{indicator.name}': {missing}")

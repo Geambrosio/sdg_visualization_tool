@@ -1,0 +1,115 @@
+[build-system]
+requires = ["hatchling>=1.21.0", "hatch-vcs>=0.3.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sdg-tool"
+description = "A set of tools for sdg processing and visualization"
+license = ""
+readme = "README.md"
+repository = "https://github.com/Geambrosio/sdg-visualization-tool"
+authors = [
+    { name = "G. E. Ambrósio", email = "g.e.ambrosio@uu.nl" },
+    { name = "F. N. Schuch", email = "me@fschuch.com" },
+]
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+dynamic = ["version"]
+dependencies = [
+    "dask==2022.5.0",
+    "iam-units==2021.11.12",
+    "loguru==0.5.3",
+    "matplotlib==3.5.2",
+    "numpy==1.22.3",
+    "openpyxl==3.0.9",
+    "pandas==1.4.2",
+    "Pint==0.19.2",
+    "pint-xarray==0.2.1",
+    "pydantic>=2.4.0",
+    "scipy==1.8.0",
+    "tqdm==4.64.0",
+    "xarray==2022.3.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Geambrosio/sdg-visualization-tool"
+Changelog = "https://github.com/Geambrosio/sdg-visualization-tool/releases"
+Issues = "https://github.com/Geambrosio/sdg-visualization-tool/issues"
+
+[project.entry-points."xarray.backends"]
+reporting-tool = "sdg_tool.utils.xarray_engine:ReportingToolsBackendEntrypoint"
+
+[project.scripts]
+sdg = "sdg_tool.main:main"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = []
+
+[tool.ruff]
+line-length = 79
+extend-exclude = ["./docs/conf.py"]
+
+[tool.ruff.lint]
+select = ["A", "B", "C", "D", "E", "F", "FBT", "I", "N", "S", "SIM", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"] # imported but unused
+"tests/*" = ["S101"]     # use of assert detected
+"*.ipynb" = ["E402"]     # module level import not at top of file
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.mypy]
+pretty = true
+ignore_missing_imports = true
+exclude = ["docs/conf.py"]
+
+[tool.codespell]
+skip = "./docs/conf.py"
+ignore-words-list = [
+    "Acces", # There is a typo in the base dataset, so we need to ignore this word
+]
+check-filenames = true
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "sdg_tool/_version.py"
+
+[tool.hatch.envs.default]
+installer = "uv"
+description = "Base development environment"
+dependencies = ["coverage[toml]", "pre-commit", "pytest-cov", "pytest"]
+
+[tool.hatch.envs.default.scripts]
+pre-commit-install = "pre-commit install {args}"
+pre-commit-uninstall = "pre-commit uninstall {args}"
+check = "pre-commit run {args} --all-files"
+type = "check mypy {args}"
+lint = "check ruff {args}"
+format = "check ruff-format {args}"
+test = "pytest --cov --cov-report=term {args}"
+test-no-cov = "test --no-cov {args}"
+qa = ["check", "test", "echo '✅ QA passed'"]
+
+[tool.hatch.envs.test]
+description = "Extended test environment"
+extra-dependencies = ["pytest-randomly", "pytest-rerunfailures", "pytest-xdist"]
+
+[tool.hatch.envs.test.scripts]
+extended = "test -n auto --reruns 7 --reruns-delay 1 {args}"
+
+[[tool.hatch.envs.test.matrix]]
+python = ["3.8", "3.9", "3.10", "3.11", "3.12"]

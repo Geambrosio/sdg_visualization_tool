@@ -1,18 +1,31 @@
+"""Module containing the indicators and targets for the SDG tool."""
+
+from __future__ import annotations
+
 import inspect
 import itertools
 import json
 import re
+from enum import Enum
+from functools import wraps
 from pathlib import Path
-from loguru import logger
 from typing import Any, Callable, Dict, List, MutableMapping, Optional, Set
-from pydantic import BaseModel, ConfigDict, computed_field, validator, Field
+
+from loguru import logger
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
 from matplotlib.pyplot import subplots
-from xarray import DataArray, Dataset
-from enum import Enum
+from pydantic import BaseModel, ConfigDict, Field, computed_field, validator
+from xarray import DataArray
 
-from sdg_tool.targets import SdgAbsoluteTarget, SdgRelativeTarget, SdgAbsolutePlanetaryTarget, SdgRelativePlanetaryTarget, SdgTargetABC, TargetReference
+from sdg_tool.targets import (
+    SdgAbsolutePlanetaryTarget,
+    SdgAbsoluteTarget,
+    SdgRelativePlanetaryTarget,
+    SdgRelativeTarget,
+    SdgTargetABC,
+    TargetReference,
+)
 
 from .data import SdgData
 
@@ -21,7 +34,9 @@ TARGET_COLORS = itertools.cycle("gainsboro darkgrey".split())
 
 class IndicatorType(Enum):
     EXO = "Exogenous scenario assumption"
-    PART_ENDO = "Endogenous under direct effect of exogenous scenarios assumption"
+    PART_ENDO = (
+        "Endogenous under direct effect of exogenous scenarios assumption"
+    )
     FULL_ENDO = "Endogenous model result"
     NOT_DESCRIBED = "Please, define IndicatorType (endogenous or exogenous)!"
 
@@ -42,7 +57,6 @@ class SdgParameters(BaseModel):
 
     Examples
     --------
-
     >>> SdgParameters("2.c.1")
     >>> SdgParameters("15.1.1", False, False)
     >>> SdgParameters(
@@ -74,10 +88,8 @@ class SdgParameters(BaseModel):
         return splitted[0]
 
     def __str__(self) -> str:
-        """string representation of this object"""
-        return "Original SDG indicator? {}\nIndicator number: {}".format(
-            self.is_indicator, self.number
-        )
+        """Return the string representation of this object."""
+        return f"Original SDG indicator? {self.is_indicator}\nIndicator number: {self.number}"
 
 
 IndicatorEquation = Callable[[MutableMapping], Any]
@@ -111,7 +123,6 @@ class Indicator(BaseModel):
 
     Notes
     -----
-
     There is a helping decorator that can be used to register any
     new Indicator, so there is no need to construct them directly
     """
@@ -130,13 +141,12 @@ class Indicator(BaseModel):
             value = [value]
         return value
 
-    def compute(self, data: Dataset) -> DataArray:
-        """Compute this it by calling its equation
-        with the provided data
+    def compute(self, data: SdgData) -> DataArray:
+        """Compute this it by calling its equation with the provided data.
 
         Parameters
         ----------
-        data : Dataset
+        data : SdgData
             Data to compute this indicator
 
         Returns
@@ -150,7 +160,7 @@ class Indicator(BaseModel):
         result.attrs["unit"] = self.unit
         return result
 
-    def requirements_are_met(self, data: Dataset) -> bool:
+    def requirements_are_met(self, data: SdgData) -> bool:
         """Check if the required variables are available
         in the provided data
 
@@ -166,21 +176,18 @@ class Indicator(BaseModel):
         """
         return bool(self.missing_variables(data))
 
-    def missing_variables(self, data: Dataset) -> Set[str]:
-
+    def missing_variables(self, data: SdgData) -> Set[str]:
         return {r for r in self.required_variables if r not in data}
 
-    def plot(self, data):
-        """Plot this indicator (compute it if necessary)"""
+    def plot(self, data: SdgData) -> None:
+        """Plot this indicator (computing it if necessary)."""
         for sdg_param in self.sdg_parameters:
             fig, ax = subplots()
-
             self.plot_on_ax(data, sdg_param, fig, ax)
-
             fig.show()
 
     def plot_on_ax(self, data, sdg_param, fig, ax):
-
+        """Plot on a provided ax."""
         indicator = data.get(self.name, self.compute(data)).sel(
             Region="World", Model="IMAGE 3.2", drop=True
         )
@@ -255,12 +262,12 @@ def dump_indicators_to_json(path: Path):
 
 
 def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
-    """This is a helper function that gets the set of variables required
-    to compute a given function. This method uses regular expressions to
-    get the variables' names from the function's source code.
-    It looks for the signature `data["<var_name>"]` to get each variable.
-    Notice that it may not support functions with certain complexity, but it
-    is always possible to set the requirements manually for those cases.
+    """Get the set of variables required to compute a given function.
+
+    It uses regular expressions to get the variables' names from the function's
+    source code. It looks for the signature `data["<var_name>"]` to get each
+    variable. Notice that it may not support functions with certain complexity,
+    but it is always possible to set the requirements manually for those cases.
 
     Parameters
     ----------
@@ -279,7 +286,6 @@ def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
 
     Examples
     --------
-
     >>> def _compute_food_price(data):
     ...     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
     >>> _get_requirements_from_function(_compute_food_price)
@@ -316,19 +322,19 @@ def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
     )
 
     required_variables = get_var_names.findall(
-        clean_comments(get_source(function)))
+        clean_comments(get_source(function))
+    )
 
     if not required_variables:
         raise ValueError(
             "Impossible to obtain requirements from function"
         )  # be more specific: "required variable(s) for this function are not available in the input dataset"
 
-    return set(map(lambda x: x[1], required_variables))
+    return {x[1] for x in required_variables}
 
 
-def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEquation:
-    """A decorator that can be used in a function to register
-    any new Indicator computed with it
+def register(*, name: str, cls=Indicator, **kwargs) -> IndicatorEquation:
+    """Register an Indicator and the function to compute it.
 
     Parameters
     ----------
@@ -347,11 +353,10 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 
     Examples
     --------
-
-    Decorators are a sintax sugar in Python. In this case, they simplify
+    Decorators are a syntax sugar in Python. In this case, they simplify
     the process of registering new indicators in the dictionary
     `default_indicators`. Use `register` as a function decorator
-    provinding any additional information about the indicator.
+    providing any additional information about the indicator.
 
     See the example:
 
@@ -377,16 +382,16 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     ... )
     """
 
+    @wraps
     def decorator(function: IndicatorEquation) -> IndicatorEquation:
-        # required_variables is computed automatically
-        # when not provided as an argument
         if "required_variables" not in kwargs:
             kwargs["required_variables"] = _get_requirements_from_function(
-                function)
+                function
+            )
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
-    return decorator
+    return decorator  # mypy: ignore
 
 
 @register(
@@ -394,14 +399,16 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     definition="Food Price index for non-energy crops and livestock",
     unit="index (2020 = 1)",
     required_variables={
-        "Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+        "Price|Agriculture|Non-Energy Crops and Livestock|Index"
+    },
     sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="2.c.1",
-        is_main=False),
+        is_indicator=True, number="2.c.1", is_main=False
+    ),
 )
 def _compute_food_price(data):
-    return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
+    return data[
+        "Price|Agriculture|Non-Energy Crops and Livestock|Index"
+    ].copy()
 
 
 @register(
@@ -410,9 +417,8 @@ def _compute_food_price(data):
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Livestock|Index"},
     sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="2.c.1",
-        is_main=False),
+        is_indicator=True, number="2.c.1", is_main=False
+    ),
 )
 def _compute_livestock_price(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
@@ -424,9 +430,8 @@ def _compute_livestock_price(data):
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
     sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="2.c.1",
-        is_main=False),
+        is_indicator=True, number="2.c.1", is_main=False
+    ),
 )
 def _compute_non_energy_price(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
@@ -446,11 +451,7 @@ def _compute_non_energy_price(data):
         is_main=False,
         target_list=[
             SdgRelativeTarget(
-                2015,
-                2030,
-                1.0,
-                False,
-                source=TargetReference.VV_2022
+                2015, 2030, 1.0, False, source=TargetReference.VV_2022
             ),
         ],
     ),
@@ -463,9 +464,7 @@ def _compute_share_of_forestland(data):
     name="Forestland",
     definition="Total forest area",
     unit="million ha",
-    required_variables={
-        "Land Cover|Forest"
-    },
+    required_variables={"Land Cover|Forest"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="15",
@@ -473,9 +472,11 @@ def _compute_share_of_forestland(data):
         is_planetary_boundary=True,
         target_list=[
             SdgAbsolutePlanetaryTarget(
-                4500.0, is_max_value=False, source=TargetReference.VV_SUBMITTED),
+                4500.0, is_max_value=False, source=TargetReference.VV_SUBMITTED
+            ),
             SdgAbsolutePlanetaryTarget(
-                3300.0, is_max_value=False, source=TargetReference.VV_SUBMITTED),
+                3300.0, is_max_value=False, source=TargetReference.VV_SUBMITTED
+            ),
         ],
     ),
 )
@@ -491,9 +492,8 @@ def _compute_forestland(data):
         "Agricultural Production|Non-Energy",
     },
     sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="2",
-        is_main=False),
+        is_indicator=False, number="2", is_main=False
+    ),
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -503,14 +503,10 @@ def _compute_non_energy_agricultural_production(data):
     name="Non-Energy Agricultural Production (per capita)",
     definition="Food and feed agricultural production per capita",
     unit="million t DM/yr/pc",
-    required_variables={
-        "Agricultural Production|Non-Energy",
-        "Population"
-    },
+    required_variables={"Agricultural Production|Non-Energy", "Population"},
     sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="2",
-        is_main=False),
+        is_indicator=False, number="2", is_main=False
+    ),
 )
 def _compute_non_energy_agricultural_production_pc(data):
     return data["Agricultural Production|Non-Energy"] / data["Population"]
@@ -529,7 +525,8 @@ def _compute_non_energy_agricultural_production_pc(data):
         is_main=False,
         target_list=[
             SdgAbsolutePlanetaryTarget(
-                13.0, source=TargetReference.WILLETT_2019),
+                13.0, source=TargetReference.WILLETT_2019
+            ),
         ],
     ),
 )
@@ -547,14 +544,13 @@ def _compute_agricultural_area(data):
         "Land Cover",
     },
     sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="2",
-        is_main=False),
+        is_indicator=False, number="2", is_main=False
+    ),
 )
 def _compute_agricultural_area_share(data):
-    return (
-        data["Land Cover|Pasture"] + data["Land Cover|Cropland"]
-    ) / data["Land Cover"]
+    return (data["Land Cover|Pasture"] + data["Land Cover|Cropland"]) / data[
+        "Land Cover"
+    ]
 
 
 @register(  # It is a Planetary boundary
@@ -572,9 +568,11 @@ def _compute_agricultural_area_share(data):
             is_planetary_boundary=True,
             target_list=[
                 SdgAbsolutePlanetaryTarget(
-                    62.0, source=TargetReference.VV_SUBMITTED),
+                    62.0, source=TargetReference.VV_SUBMITTED
+                ),
                 SdgAbsolutePlanetaryTarget(
-                    82.0, source=TargetReference.VV_SUBMITTED),
+                    82.0, source=TargetReference.VV_SUBMITTED
+                ),
             ],
         ),
     ],
@@ -598,9 +596,9 @@ def _compute_nitrogen_use(data):
             is_planetary_boundary=True,
             target_list=[
                 SdgAbsolutePlanetaryTarget(
-                    1.5, source=TargetReference.UN_2015, is_main_target=True),
-                SdgAbsolutePlanetaryTarget(
-                    2, source=TargetReference.UN_2015),
+                    1.5, source=TargetReference.UN_2015, is_main_target=True
+                ),
+                SdgAbsolutePlanetaryTarget(2, source=TargetReference.UN_2015),
             ],
         ),
     ],
@@ -623,11 +621,14 @@ def _compute_global_mean_temperature_increase(data):
         is_planetary_boundary=True,
         target_list=[
             SdgAbsolutePlanetaryTarget(
-                2500.0, source=TargetReference.WILLETT_2019),
+                2500.0, source=TargetReference.WILLETT_2019
+            ),
             SdgAbsolutePlanetaryTarget(
-                4000.0, source=TargetReference.VV_SUBMITTED),
+                4000.0, source=TargetReference.VV_SUBMITTED
+            ),
             SdgAbsolutePlanetaryTarget(
-                6000.0, source=TargetReference.VV_SUBMITTED),
+                6000.0, source=TargetReference.VV_SUBMITTED
+            ),
         ],
     ),
 )
@@ -649,7 +650,8 @@ def _compute_water_withdrawal(data):
         is_planetary_boundary=True,
         target_list=[
             SdgAbsolutePlanetaryTarget(
-                2800.0, source=TargetReference.SOERGEL_2021),
+                2800.0, source=TargetReference.SOERGEL_2021
+            ),
         ],
     ),
 )
@@ -676,7 +678,7 @@ def _compute_agricultural_water(data):
         ],
     ),
 )
-def _compute_electricity_access_share(data):
+def _compute_proportion_of_population_with_access_to_electricity(data):
     return data["Population|Electricity Access"] / data["Population"]
 
 
@@ -811,8 +813,7 @@ def _share_of_coal_in_energy_mix(data):
     ],
 )
 def _compute_plastics_recycling(data):
-    return (data["Material recycling|Plastics"].copy()
-            )
+    return data["Material recycling|Plastics"].copy()
 
 
 @register(
@@ -833,8 +834,7 @@ def _compute_plastics_recycling(data):
     ],
 )
 def _compute_chemicals_recycling(data):
-    return (data["Material recycling|Chemicals"].copy()
-            )
+    return data["Material recycling|Chemicals"].copy()
 
 
 @register(
@@ -921,10 +921,7 @@ def _compute_drinking_water_(data):
     ),
 )
 def _compute_energy_demand_public_transport_pc_(data):
-    return (
-        data["Final Energy|Transportation|Passenger"] /
-        data["Population"]
-    )
+    return data["Final Energy|Transportation|Passenger"] / data["Population"]
 
 
 @register(
@@ -1008,7 +1005,11 @@ def _compute_energy_demand_pc(data):
             is_main=True,
             target_list=[
                 SdgAbsoluteTarget(
-                    2030, 1.0, source=TargetReference.VV_2022, is_main_target=True),
+                    2030,
+                    1.0,
+                    source=TargetReference.VV_2022,
+                    is_main_target=True,
+                ),
             ],
         ),
     ],
@@ -1028,7 +1029,8 @@ def _share_of_pop_sanitation_access(data):
         is_main=True,
         target_list=[
             SdgAbsoluteTarget(
-                2030, 1.0, source=TargetReference.VV_2022, is_main_target=True),
+                2030, 1.0, source=TargetReference.VV_2022, is_main_target=True
+            ),
         ],
     ),
 )
@@ -1099,17 +1101,25 @@ def _share_of_food_waste(data):
     definition="Amount of food (agriculture and livestock) per capita that is disposed and not consumed",
     unit="kcal/cap/day",
     required_variables={"Food Waste|Per capita"},
-    sdg_parameters=[SdgParameters(
-        is_indicator=True,
-        number="12.3.1",
-        is_main=True,
-        target_list=[
-            SdgRelativeTarget(
-                2015, 2030, 0.5, source=TargetReference.UN_2024, is_main_target=True),
-            SdgAbsoluteTarget(
-                2030, 450.0, source=TargetReference.SOERGEL_2021),
-        ]
-    )],
+    sdg_parameters=[
+        SdgParameters(
+            is_indicator=True,
+            number="12.3.1",
+            is_main=True,
+            target_list=[
+                SdgRelativeTarget(
+                    2015,
+                    2030,
+                    0.5,
+                    source=TargetReference.UN_2024,
+                    is_main_target=True,
+                ),
+                SdgAbsoluteTarget(
+                    2030, 450.0, source=TargetReference.SOERGEL_2021
+                ),
+            ],
+        )
+    ],
 )
 def _food_waste_pc(data):
     return data["Food Waste|Per capita"].copy()
@@ -1126,9 +1136,11 @@ def _food_waste_pc(data):
         is_main=False,
         target_list=[
             SdgAbsolutePlanetaryTarget(
-                1.9, source=TargetReference.VV_SUBMITTED),
+                1.9, source=TargetReference.VV_SUBMITTED
+            ),
             SdgAbsolutePlanetaryTarget(
-                2.6, source=TargetReference.VV_SUBMITTED)
+                2.6, source=TargetReference.VV_SUBMITTED
+            ),
         ],
     ),
 )
@@ -1180,7 +1192,8 @@ def _pop_water_scarcity(data):
         is_main=True,
         target_list=[
             SdgAbsoluteTarget(
-                2030, 0.0, source=TargetReference.VV_2022, is_main_target=True),
+                2030, 0.0, source=TargetReference.VV_2022, is_main_target=True
+            ),
         ],
     ),
 )
@@ -1202,7 +1215,12 @@ def _population_risk_hunger(data):
         is_main=True,
         target_list=[
             SdgRelativeTarget(
-                2015, 2030, 1.0, source=TargetReference.VV_2022, is_main_target=True),
+                2015,
+                2030,
+                1.0,
+                source=TargetReference.VV_2022,
+                is_main_target=True,
+            ),
         ],
     ),
 )
@@ -1233,7 +1251,9 @@ def _child_mortality(data):
     definition="Industry and Industrial Processes CO2 emission per unit of value added",
     unit="Mt CO2/yr/US$",  # double check
     required_variables={
-        "Emissions|CO2|Industry and Industrial Processes", "GDP|PPP"},
+        "Emissions|CO2|Industry and Industrial Processes",
+        "GDP|PPP",
+    },
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="9.4.1",
@@ -1259,9 +1279,11 @@ def _co2_industry_emiss_intensity(data):
         is_planetary_boundary=True,
         target_list=[
             SdgRelativePlanetaryTarget(
-                2015, 1, source=TargetReference.UN_2024),
+                2015, 1, source=TargetReference.UN_2024
+            ),
             SdgAbsolutePlanetaryTarget(
-                0.8, source=TargetReference.SOERGEL_2021),
+                0.8, source=TargetReference.SOERGEL_2021
+            ),
         ],
     ),
 )
@@ -1281,9 +1303,11 @@ def _bii(data):
         is_planetary_boundary=True,
         target_list=[
             SdgRelativePlanetaryTarget(
-                2015, 1, source=TargetReference.UN_2024),
+                2015, 1, source=TargetReference.UN_2024
+            ),
             SdgAbsolutePlanetaryTarget(
-                0.55, TargetReference.VV_SUBMITTED, is_main_target=True),
+                0.55, TargetReference.VV_SUBMITTED, is_main_target=True
+            ),
             SdgAbsolutePlanetaryTarget(0.90, TargetReference.VV_SUBMITTED),
         ],
     ),
@@ -1296,9 +1320,11 @@ def _msa(data):
     name="Natural Land (share)",
     definition="Share of natural land cover as natural forest (not plantation) and natural other land",
     unit="%",
-    required_variables={"Land Cover|Forest|Natural Forest",
-                        "Land Cover|Other Natural Land",
-                        "Land Cover"},
+    required_variables={
+        "Land Cover|Forest|Natural Forest",
+        "Land Cover|Other Natural Land",
+        "Land Cover",
+    },
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="15",
@@ -1306,7 +1332,10 @@ def _msa(data):
     ),
 )
 def _natural_land(data):
-    return (data["Land Cover|Forest|Natural Forest"] + data["Land Cover|Other Natural Land"]) / data["Land Cover"]
+    return (
+        data["Land Cover|Forest|Natural Forest"]
+        + data["Land Cover|Other Natural Land"]
+    ) / data["Land Cover"]
 
 
 @register(
@@ -1443,7 +1472,8 @@ def _phosphorus(data):
             is_main=False,
             target_list=[
                 SdgRelativeTarget(
-                    2030, 2030, 1.0, source=TargetReference.VV_2022),
+                    2030, 2030, 1.0, source=TargetReference.VV_2022
+                ),
             ],
         ),
     ],
@@ -1466,15 +1496,20 @@ def _pop_sanitation_access(data):
     ],
 )
 def _share_industry_gdp_pc(data):
-    return (data["Value Added|Industry"]/data["Population"]) / (data["GDP|PPP"]/data["Population"])
+    return (data["Value Added|Industry"] / data["Population"]) / (
+        data["GDP|PPP"] / data["Population"]
+    )
 
 
 @register(
     name="Electricity and Hydrogen Industrial Energy Demand (share)",
     definition="Share of final energy from electricity and hydrogen in industry",
     unit="%",
-    required_variables={"Final Energy|Industry|Hydrogen",
-                        "Final Energy|Industry|Electricity", "Final Energy|Industry"},
+    required_variables={
+        "Final Energy|Industry|Hydrogen",
+        "Final Energy|Industry|Electricity",
+        "Final Energy|Industry",
+    },
     sdg_parameters=[
         SdgParameters(
             is_indicator=False,
@@ -1482,25 +1517,30 @@ def _share_industry_gdp_pc(data):
             is_main=True,
             target_list=[
                 SdgAbsoluteTarget(
-                    2030, 0.35, source=TargetReference.SOERGEL_2021, is_main_target=True),
+                    2030,
+                    0.35,
+                    source=TargetReference.SOERGEL_2021,
+                    is_main_target=True,
+                ),
                 SdgAbsoluteTarget(
-                    2030, 0.70, source=TargetReference.SOERGEL_2021),
-            ]
+                    2030, 0.70, source=TargetReference.SOERGEL_2021
+                ),
+            ],
         ),
     ],
 )
 def _share_electricity_hydrogen_industry(data):
-    return (data["Final Energy|Industry|Hydrogen"] + data["Final Energy|Industry|Electricity"]) / data["Final Energy|Industry"]
+    return (
+        data["Final Energy|Industry|Hydrogen"]
+        + data["Final Energy|Industry|Electricity"]
+    ) / data["Final Energy|Industry"]
 
 
 @register(
     name="CH4 and N2O AFOLU emissions",
     definition="GHG emissions and sink",
     unit="Gt CO2-equiv/yr",
-    required_variables={
-        "Emissions|CH4|AFOLU",
-        "Emissions|N2O|AFOLU"
-    },
+    required_variables={"Emissions|CH4|AFOLU", "Emissions|N2O|AFOLU"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="13",
@@ -1508,14 +1548,19 @@ def _share_electricity_hydrogen_industry(data):
         is_planetary_boundary=True,
         target_list=[
             SdgAbsolutePlanetaryTarget(
-                4.7, source=TargetReference.WILLETT_2019),
+                4.7, source=TargetReference.WILLETT_2019
+            ),
             SdgAbsolutePlanetaryTarget(
-                5.4, source=TargetReference.WILLETT_2019)
-        ]
+                5.4, source=TargetReference.WILLETT_2019
+            ),
+        ],
     ),
 )
 def _compute_ch4_n2o_afolu(data):
-    return data["Emissions|CH4|AFOLU"]*56*0.001 + data["Emissions|N2O|AFOLU"]*280*0.000001
+    return (
+        data["Emissions|CH4|AFOLU"] * 56 * 0.001
+        + data["Emissions|N2O|AFOLU"] * 280 * 0.000001
+    )
 
 
 def get_requirements_intersection(
@@ -1548,7 +1593,8 @@ def get_requirements_intersection(
         if key == name:
             continue
         intersection = required_variables.intersection(
-            indicator.required_variables)
+            indicator.required_variables
+        )
         if intersection:
             result[key] = intersection
     return result
@@ -1570,12 +1616,10 @@ def plot_all(sdg_data: SdgData, fig_file_name: str = None):
     sdg_data : SdgData
         Container of indicators
     """
-
     if fig_file_name is not None:
         pp = PdfPages(fig_file_name)
 
     for indicator in sdg_data.indicators.values():
-
         missing_variables = {
             r for r in indicator.required_variables if r not in sdg_data.data
         }

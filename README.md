@@ -2,26 +2,30 @@
 
 ## Installation
 
-* Clone the repository:
+- Clone the repository:
 
-    git clone https://github.com/Geambrosio/sdg_visualization_tool
+  git clone <https://github.com/Geambrosio/sdg_visualization_tool>
 
-* Get into the folder:
+- Get into the folder:
 
-    cd sdg_visualization_tool
+  cd sdg_visualization_tool
 
-* Create a new conda environment [optional]:
+- Create a new conda environment \[optional\]:
 
-    conda create --name sdg_tool python=3.9.6
-    
-    * Activate it (Windows):
+  conda create --name sdg_tool python=3.9.6
 
-        activate sdg_tool
-    
-    * Activate it (Linux):
+  - Activate it (Windows):
 
-        source activate sdg_tool
+    ```
+    activate sdg_tool
+    ```
 
-* Install `sdg_tool` interactively (option -e) and all its dependencies:
+  - Activate it (Linux):
 
-    pip install -e .[all]
+    ```
+    source activate sdg_tool
+    ```
+
+- Install `sdg_tool` interactively (option -e) and all its dependencies:
+
+  pip install -e .\[all\]

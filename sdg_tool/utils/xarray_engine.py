@@ -2,7 +2,6 @@ from functools import partial
 from os.path import splitext
 
 from pandas import read_excel
-
 from xarray.backends import BackendEntrypoint
 from xarray.backends.common import _normalize_path
 
@@ -11,6 +10,7 @@ import numpy as np
 
 class ReportingToolsBackendEntrypoint(BackendEntrypoint):
     """Add a new backend for read support to Xarray named "reporting-tool".
+
     It is designed to handle excel files from the Reporting Tool.
     Using this backend, the files can be loaded with default methods from Xarray,
     like:
@@ -27,15 +27,15 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
 
     Examples
     --------
-
     >>> xarray.load_dataset("SSP1.xlsx")
     >>> xarray.open_dataset("SSP1.xlsx")
     >>> xarray.open_mfdataset(["SSP1.xlsx", "SSP2.xlsx", "SSP3.xlsx"])
 
     """
 
-    def open_dataset(self, filename_or_obj, *, drop_variables=None, read_function=None):
-
+    def open_dataset(
+        self, filename_or_obj, *, drop_variables=None, read_function=None
+    ):
         filename_or_obj = _normalize_path(filename_or_obj)
         if read_function is None:
             read_function = partial(read_excel, sheet_name="data")
@@ -56,7 +56,9 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
 
         try:
             details = read_excel(
-                filename_or_obj, sheet_name="variable_definitions_Full", index_col=2
+                filename_or_obj,
+                sheet_name="variable_definitions_Full",
+                index_col=2,
             )
         except Exception:
             details = None
@@ -79,7 +81,6 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
         return ds
 
     def _get_unit(self, df, var_name):
-
         units = df["Unit"][df["Variable"] == var_name].unique()
 
         if len(units) != 1:

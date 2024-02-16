@@ -1,9 +1,3 @@
-# Fornecer o caminho de um arquivo do excel que contém os dados.
-# Reportar os indicadores que não podem ser calculados desses dados, e porque
-# Calcular todos que puder e exportar os resultados para um arquivo (CSV?)
-# Exportar os metadados dos indicadores (JSON)
-
-
 import argparse
 from pathlib import Path
 

@@ -13,12 +13,18 @@ class SdgTargetABC(ABC):
 
 
 class TargetReference(str, Enum):
-    WILLETT_2019 = "Willett et al. 2019. https://doi.org/10.1016/S0140-6736(18)31788-4"
+    WILLETT_2019 = (
+        "Willett et al. 2019. https://doi.org/10.1016/S0140-6736(18)31788-4"
+    )
     UN_2015 = "United Nations 2015. https://unfccc.int/files/essential_background/convention/application/pdf/english_paris_agreement.pdf"
-    VV_2022 = "van Vuuren et al. 2022. https://doi.org/10.1016/j.oneear.2022.01.003"
+    VV_2022 = (
+        "van Vuuren et al. 2022. https://doi.org/10.1016/j.oneear.2022.01.003"
+    )
     UN_2024 = "United Nations 2024. https://unstats.un.org/sdgs/indicators/Global-Indicator-Framework-after-2024-refinement-English.pdf"
     VV_SUBMITTED = "van Vuuren et al. (submitted) - Planetary Boundaries"
-    SOERGEL_2021 = "Soergel et al. 2021. https://doi.org/10.1038/s41558-021-01098-3"
+    SOERGEL_2021 = (
+        "Soergel et al. 2021. https://doi.org/10.1038/s41558-021-01098-3"
+    )
     NOT_DESCRIBED = "Please, define TargetReference!"
 
     def __str__(self) -> str:
@@ -30,6 +36,7 @@ class SdgAbsoluteTarget(SdgTargetABC):
     """
     A dataclass that describes the SDG targets on absolute values
     """
+
     target_year: int
     target_goal: float
     is_max_value: bool = True
@@ -49,7 +56,7 @@ class SdgAbsoluteTarget(SdgTargetABC):
         return result
 
     def __str__(self):
-        return "Reference: {}".format(self.source)
+        return f"Target source: {self.source}"
 
 
 @dataclass
@@ -57,7 +64,8 @@ class SdgRelativeTarget(SdgTargetABC):
     """
     A dataclass that describes the SDG targets depending on their own values.
 
-    Attributes:
+    Attributes
+    ----------
         source (str): The source of the target.
         base_year (int): The base year for the target calculation.
         target_year (int): The target year for the target calculation.
@@ -65,6 +73,7 @@ class SdgRelativeTarget(SdgTargetABC):
         is_max_value (bool, optional): Flag indicating whether the target is based on the maximum value.
           i.e., the indicator value is acceptable while below it. Defaults to True.
     """
+
     base_year: int
     target_year: int
     target_goal: float
@@ -79,24 +88,24 @@ class SdgRelativeTarget(SdgTargetABC):
         Args:
             indicator (xr.DataArray): The indicator data.
 
-        Returns:
+        Returns
+        -------
             xr.DataArray: The calculated target.
         """
-
         result = (
             xr.zeros_like(indicator)
             .where(indicator.Time >= self.target_year, np.nan)
             .where(
                 indicator.Time < self.target_year,
-                indicator.sel(Time=self.base_year, drop=True) *
-                self.target_goal,
+                indicator.sel(Time=self.base_year, drop=True)
+                * self.target_goal,
             )
         )
 
         return result
 
     def __str__(self):
-        return "Reference: {}".format(self.source)
+        return f"Target source: {self.source}"
 
 
 @dataclass
@@ -104,6 +113,7 @@ class SdgAbsolutePlanetaryTarget(SdgTargetABC):
     """
     A dataclass that describes the SDG targets on absolute values
     """
+
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
@@ -114,7 +124,7 @@ class SdgAbsolutePlanetaryTarget(SdgTargetABC):
         return result
 
     def __str__(self):
-        return "Reference: {}".format(self.source)
+        return f"Reference: {self.source}"
 
 
 @dataclass
@@ -122,6 +132,7 @@ class SdgRelativePlanetaryTarget(SdgTargetABC):
     """
     A dataclass that describes the SDG targets on absolute values
     """
+
     base_year: int
     target_goal: float
     is_max_value: bool = True
@@ -129,9 +140,10 @@ class SdgRelativePlanetaryTarget(SdgTargetABC):
     is_main_target: bool = False
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
-        result = xr.zeros_like(
-            indicator) + (indicator.sel(Time=self.base_year, drop=True) * self.target_goal)
+        result = xr.zeros_like(indicator) + (
+            indicator.sel(Time=self.base_year, drop=True) * self.target_goal
+        )
         return result
 
     def __str__(self):
-        return "Reference: {}".format(self.source)
+        return f"Reference: {self.source}"

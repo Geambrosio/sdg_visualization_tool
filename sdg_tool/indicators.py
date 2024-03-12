@@ -98,8 +98,8 @@ class Indicator:
     ----------
     name : str
         Its name
-    units : str
-        Its units of measurement
+    unit : str
+        Its unit of measurement
     required_variables : set
         Required variables to compute it
     sdg_parameters : SdgParameters
@@ -118,7 +118,7 @@ class Indicator:
     """
 
     name: str
-    units: str
+    unit: str
     required_variables: set
     sdg_parameters: List[SdgParameters]
     equation: IndicatorEquation = field(repr=False)
@@ -145,7 +145,7 @@ class Indicator:
         # TODO: test if the required variables are available
         result = self.equation(data)
         result.attrs["long_name"] = self.name
-        result.attrs["units"] = self.units
+        result.attrs["unit"] = self.unit
         return result
 
     def requirements_are_met(self, data: Dataset) -> bool:
@@ -317,7 +317,7 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     cls : Indicator, optional
         Its class, by default Indicator
     kwargs :
-        Any additional argument used to construct cls, like units,
+        Any additional argument used to construct cls, like unit,
         required_variables, targets and more
 
     Notes
@@ -337,7 +337,7 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 
     >>> @register(
     ...     name="Food Price",
-    ...     units="index (2010 = 1)",
+    ...     unit="index (2010 = 1)",
     ...     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
     ...     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
     ... )
@@ -350,7 +350,7 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     ...     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
     >>> default_indicators["Food Price"] = Indicator(
     ...     name="Food Price",
-    ...     units="index (2010 = 1)",
+    ...     unit="index (2010 = 1)",
     ...     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
     ...     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
     ...     function = compute_food_price
@@ -369,18 +369,40 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 
 
 @register(
-    name="Food Price (non-energy crops and livestock)",
-    units="index (2010 = 1)",
+    name="Price|Agriculture|Non-Energy Crops and Livestock|Index",
+    definition="Food Price index for non-energy crops and livestock",
+    unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
 
+@register(
+    name="Price|Agriculture|Livestock|Index",
+    definition="weighted average price index of livestock",
+    unit="index (2020 = 1)",
+    required_variables={"Price|Agriculture|Livestock|Index"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+)
+def _compute_food_price(data):
+    return data["Price|Agriculture|Livestock|Index"].copy()
 
 @register(
-    name="Forestland",
-    units="million ha",
+    name="Price|Agriculture|Non-Energy Crops|Index",
+    definition="weighted average price index of Non-Energy Crops",
+    unit="index (2020 = 1)",
+    required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+)
+def _compute_food_price(data):
+    return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
+
+
+@register(
+    name="Land Cover|Forest",
+    definition="Forest area",
+    unit="million ha",
     required_variables={"Land Cover|Forest"},
     sdg_parameters=SdgParameters(
         is_indicator=False, number="15", is_main=False
@@ -392,8 +414,9 @@ def _compute_forestland(data):
 
 
 @register(
-    name="Share of Forestland",
-    units="",
+    name="Land Cover|Forest (share)",
+    definition="Share of forestland",
+    unit="%",
     required_variables={
         "Land Cover|Forest",
         "Land Cover",
@@ -425,8 +448,9 @@ def _compute_share_of_forestland(data):
 
 
 @register(
-    name="Non-Energy Agricultural Production",
-    units="million t DM/yr",
+    name="Agricultural Production|Non-Energy",
+    definition="Food and feed agricultural production",
+    unit="million t DM/yr",
     required_variables={
         "Agricultural Production|Non-Energy",
     },
@@ -437,8 +461,9 @@ def _compute_non_energy_agricultural_production(data):
 
 
 @register(
-    name="Agricultural Area (crops + pasture)",
-    units="million ha",
+    name="Agricultural Area",
+    definition="Agricultural area used for crop and pasture",
+    unit="million ha",
     required_variables={
         "Land Cover|Pasture",
         "Land Cover|Cropland",
@@ -448,10 +473,24 @@ def _compute_non_energy_agricultural_production(data):
 def _compute_agricultural_area(data):
     return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
 
-
 @register(
-    name="Agricultural Yields (cereal + oilcrops + sugarcrops)",
-    units="t DM/ha/yr",
+    name="Agricultural Area (share)",
+    definition="Agricultural area used for crop and pasture",
+    unit="million ha",
+    required_variables={
+        "Land Cover|Pasture",
+        "Land Cover|Cropland",
+        "Land Cover",
+    },
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+)
+def _compute_agricultural_area(data):
+    return (data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy())/data["Land Cover"].copy()
+
+@register(  #Maybe this indicator seems a bit over the reasonable due to the averaging. Keep it or not?
+    name="Agricultural Yield",
+    definition="Mean agricultural yields for cereal, oilcrops and sugarcrops",
+    unit="t DM/ha/yr",
     required_variables={
         "Yield|Sugarcrops",
         "Yield|Oilcrops",
@@ -461,15 +500,16 @@ def _compute_agricultural_area(data):
 )
 def _compute_agricultural_yields(data):
     return (
-        data["Yield|Sugarcrops"].copy()
+        (data["Yield|Sugarcrops"].copy()
         + data["Yield|Oilcrops"].copy()
-        + data["Yield|Cereal"].copy()
+        + data["Yield|Cereal"].copy())/3
     )
 
 
 @register(
-    name="Nitrogen Usage",
-    units="Tg N/yr",
+    name="Nitrogen|Cropland Budget|Inputs",
+    definition="Total nitrogen inputs on agriculture",
+    unit="Tg N/yr",
     required_variables={
         "Fertilizer Use|Nitrogen",
     },
@@ -499,8 +539,9 @@ def _compute_nitrogen_use(data):
 
 
 @register(
-    name="Global Mean Temperature Increase",
-    units="°C",
+    name="Temperature|Global Mean",
+    definition="Global Mean Temperature Increase (GMTI) since pre-industrial era",
+    unit="°C",
     required_variables={
         "Temperature|Global Mean",
     },
@@ -539,13 +580,11 @@ def _compute_global_mean_temperature_increase(data):
 
 
 @register(
-    name="Water Withdrawal (electricity + industrial + irrigation + municipal)",
-    units="°C",
+    name="Water Withdrawal",
+    definition=" Water Withdrawal for electricity, industrial, irrigation and municipal use",
+    unit="km3/yr",
     required_variables={
-        "Water Withdrawal|Electricity",
-        "Water Withdrawal|Industrial Water",
-        "Water Withdrawal|Irrigation",
-        "Water Withdrawal|Municipal Water",
+        "Water Withdrawal",
     },
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -558,16 +597,14 @@ def _compute_global_mean_temperature_increase(data):
 )
 def _compute_water_withdrawal(data):
     return (
-        data["Water Withdrawal|Electricity"].copy()
-        + data["Water Withdrawal|Industrial Water"].copy()
-        + data["Water Withdrawal|Irrigation"].copy()
-        + data["Water Withdrawal|Municipal Water"].copy()
+        data["Water Withdrawal"].copy()
     )
 
 
 @register(
-    name="Proportion of population with access to electricity",
-    units="",
+    name="Population|Electricity Access",
+    definition="Share of population with electricity access",
+    unit="%",
     required_variables={"Population|Electricity Access", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -594,8 +631,9 @@ def _compute_proportion_of_population_with_access_to_electricity(data):
 
 
 @register(
-    name="Primary energy intensity",
-    units="EJ/billion US$2010",
+    name="Primary Energy (intensity)",
+    definition="Primary energy per GDP|PPP",
+    unit="EJ/billion US$2010",
     required_variables={"Primary Energy", "GDP|PPP"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -608,8 +646,9 @@ def _compute_primary_energy_intensity(data):
 
 
 @register(
-    name="CO2 price",
-    units="US$2010/t CO2",
+    name="Price|Carbon",
+    definition="CO2 emission price",
+    unit="US$2010/t CO2",
     required_variables={"Price|Carbon"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -622,22 +661,24 @@ def _compute_co2_price(data):
 
 
 @register(
-    name="Bioenergy land-use share",
-    units="",
+    name="Land Cover|Cropland|Energy Crops (share)",
+    definition="Bioenergy land use share",
+    unit="%",
     required_variables={"Land Cover|Cropland|Energy Crops", "Land Cover"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="7",
         is_main=False,
     ),
-)  # new test: if there is "share"in the indicator name, units must be "".
+)  # new test: if there is "share"in the indicator name, unit must be "%".
 def _compute_bioenergy_land_use_share(data):
     return data["Land Cover|Cropland|Energy Crops"].copy() / data["Land Cover"].copy()
 
 
-@register(
-    name="GDP growth per capita",
-    units="%",
+@register(  # the growth part is missing, there is only the per capita
+    name="GDPpcap|PPP|Growth rate",
+    definition="GDP/cap (PPP) growth rate",
+    unit="%",
     required_variables={"GDP|PPP", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -653,7 +694,7 @@ def _compute_gdp_growth_per_capita(data):
 
 @register(
     name="GDP emission intensity",
-    units="billion US$2010/Mt CO2-equiv",
+    unit="billion US$2010/Mt CO2-equiv",
     required_variables={"GDP|PPP", "Emissions|Kyoto Gases"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -667,7 +708,7 @@ def _compute_gdp_emission_intensity(data):
 
 @register(
     name="Share of coal in energy mix",
-    units="",
+    unit="",
     required_variables={"Primary Energy|Coal", "Primary Energy"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -682,7 +723,7 @@ def _share_of_coal_in_energy_mix(data):
 @register(
     # rate is not possible. there is no total material comsumption
     name="Material recycling rate (plastics and chemicals)",
-    units="Mt/year",
+    unit="Mt/year",
     required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
     sdg_parameters=[
         SdgParameters(
@@ -706,8 +747,9 @@ def _compute_material_recycling_rate(data):
 
 
 @register(
-    name="Share of urban population",
-    units="",
+    name="Population|Urban|Share",
+    definition="share of population living in urban areas",
+    unit="%",
     required_variables={
         "Population|Urban",
         "Population",
@@ -723,8 +765,9 @@ def _compute_share_of_urban_population(data):
 
 
 @register(
-    name="Total food production",
-    units="million t DM/yr",
+    name="Agricultural Production|Non-Energy",
+    definition="Total food and feed production", 
+    unit="million t DM/yr",
     required_variables={"Agricultural Production|Non-Energy"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -737,8 +780,9 @@ def _compute_total_food_production(data):
 
 
 @register(
-    name="GDP",
-    units="billion US$2010/yr",
+    name="GDP|PPP",
+    definition="Gross Domestic Product based on purchasing power parity",
+    unit="billion US$2010/yr",
     required_variables={"GDP|PPP"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -751,14 +795,22 @@ def _compute_gdp_(data):
 
 
 @register(
-    name="Access to drinking water",
-    units="million",
-    required_variables={"Population|Drinking Water Access"},
+    name="Population|Drinking Water Access",
+    definition="Proportion of population using safely managed drinking water services", 
+    unit="%",
+    required_variables={"Population|Drinking Water Access", "Population"},
     sdg_parameters=[
         SdgParameters(
             is_indicator=True,
             number="6.1.1",
             is_main=False,
+            target_list=[
+                SdgAbsoluteTarget(
+                    "UN SDG 2023",  #Refer to Global Indicator Framework 2023 XLSX file https://unstats.un.org/sdgs/indicators/indicators-list/
+                    2030,
+                    1,
+               ),
+            ]
         ),
         SdgParameters(
             is_indicator=False,
@@ -768,12 +820,12 @@ def _compute_gdp_(data):
     ],
 )
 def _compute_drinking_water_(data):
-    return data["Population|Drinking Water Access"].copy()
+    return data["Population|Drinking Water Access"].copy()/data["Population"].copy()
 
 
 @register(
     name="Energy demand for public transport per capita",
-    units="EJ/yr/pc",
+    unit="EJ/yr/pc",
     required_variables={"Final Energy|Transportation|Passenger", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -789,7 +841,7 @@ def _compute_energy_demand_public_transport_pc_(data):
 
 @register(
     name="Net GHG emissions",
-    units="Mt CO2-equiv/yr",
+    unit="Mt CO2-equiv/yr",
     required_variables={
         "Emissions|Kyoto Gases"
     },  # make sure that this already represent net emissions!!!
@@ -805,7 +857,7 @@ def _compute_net_ghg_emissions_(data):
 
 @register(
     name="Net GHG emissions per capita",
-    units="Mt CO2-equiv/yr/pc",
+    unit="Mt CO2-equiv/yr/pc",
     required_variables={
         "Emissions|Kyoto Gases",
         "Population",
@@ -822,7 +874,7 @@ def _compute_net_ghg_emissions_pc_(data):
 
 @register(
     name="Energy Demand",
-    units="EJ/yr",
+    unit="EJ/yr",
     required_variables={"Final Energy"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -836,7 +888,7 @@ def _compute_energy_demand_(data):
 
 @register(
     name="Energy Demand per capita",
-    units="EJ/yr/pc",
+    unit="EJ/yr/pc",
     required_variables={"Final Energy", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -850,7 +902,7 @@ def _compute_energy_demand_(data):
 
 @register(
     name="Share of population with sanitation access",
-    units="",
+    unit="%",
     required_variables={"Population|Sanitation Acces", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -867,7 +919,7 @@ def _share_of_pop_sanitation_access(data):
 
 @register(
     name="Share of population with electricity access",
-    units="",
+    unit="%",
     required_variables={"Population|Electricity Access", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -884,7 +936,7 @@ def _share_of_pop_electricity_access(data):
 
 @register(
     name="Share of population relying on solid fuels",
-    units="",
+    unit="%",
     required_variables={"Population|Relying on Solid Fuels", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -901,7 +953,7 @@ def _share_of_pop_solid_fuels(data):
 
 @register(
     name="Share of food waste",
-    units="",
+    unit="%",
     required_variables={"Food Demand", "Food waste"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -918,7 +970,7 @@ def _share_of_food_waste(data):
 
 @register(
     name="Radiative forcing",
-    units="W/m2",
+    unit="W/m2",
     required_variables={"Forcing"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -935,7 +987,7 @@ def _radiative_forcing(data):
 
 @register(
     name="Area under water scarcity",
-    units="million ha",
+    unit="million ha",
     required_variables={"Water Scarcity|Area"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -952,7 +1004,7 @@ def _area_water_scarcity(data):
 
 @register(
     name="Population under water scarcity",
-    units="million",
+    unit="million",
     required_variables={"Water Scarcity|Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -969,7 +1021,7 @@ def _area_water_scarcity(data):
 
 @register(
     name="Share of population with access to drinking water",
-    units="",
+    unit="%",
     required_variables={"Population|Drinking Water Access", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,

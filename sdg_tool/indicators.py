@@ -299,7 +299,8 @@ def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
         flags=re.VERBOSE,
     )
 
-    required_variables = get_var_names.findall(clean_comments(get_source(function)))
+    required_variables = get_var_names.findall(
+        clean_comments(get_source(function)))
 
     if not required_variables:
         raise ValueError(
@@ -364,7 +365,8 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
         # required_variables is computed automatically
         # when not provided as an argument
         if "required_variables" not in kwargs:
-            kwargs["required_variables"] = _get_requirements_from_function(function)
+            kwargs["required_variables"] = _get_requirements_from_function(
+                function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
@@ -375,8 +377,10 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     name="Price|Agriculture|Non-Energy Crops and Livestock|Index",
     definition="Food Price index for non-energy crops and livestock",
     unit="index (2020 = 1)",
-    required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    required_variables={
+        "Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
@@ -387,7 +391,8 @@ def _compute_food_price(data):
     definition="weighted average price index of livestock",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Livestock|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
@@ -398,7 +403,8 @@ def _compute_food_price(data):
     definition="weighted average price index of Non-Energy Crops",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
@@ -459,7 +465,8 @@ def _compute_share_of_forestland(data):
     required_variables={
         "Agricultural Production|Non-Energy",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -473,7 +480,8 @@ def _compute_non_energy_agricultural_production(data):
         "Land Cover|Pasture",
         "Land Cover|Cropland",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
     return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
@@ -488,7 +496,8 @@ def _compute_agricultural_area(data):
         "Land Cover|Cropland",
         "Land Cover",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
     return (
@@ -505,7 +514,8 @@ def _compute_agricultural_area(data):
         "Yield|Oilcrops",
         "Yield|Cereal",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_yields(data):
     return (
@@ -731,7 +741,8 @@ def _share_of_coal_in_energy_mix(data):
     # rate is not possible. there is no total material comsumption
     name="Material recycling rate (plastics and chemicals)",
     unit="Mt/year",
-    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
+    required_variables={"Material recycling|Chemicals",
+                        "Material recycling|Plastics"},
     sdg_parameters=[
         SdgParameters(
             is_indicator=False,
@@ -842,7 +853,8 @@ def _compute_drinking_water_(data):
 )
 def _compute_energy_demand_public_transport_pc_(data):
     return (
-        data["Final Energy|Transportation|Passenger"].copy() / data["Population"].copy()
+        data["Final Energy|Transportation|Passenger"].copy() /
+        data["Population"].copy()
     )
 
 
@@ -908,7 +920,8 @@ def _compute_energy_demand_(data):
 
 
 @register(
-    name="Share of population with sanitation access",
+    name="Population|Sanitation Access",
+    definition="Share of population with sanitation access",
     unit="%",
     required_variables={"Population|Sanitation Acces", "Population"},
     sdg_parameters=SdgParameters(
@@ -925,7 +938,8 @@ def _share_of_pop_sanitation_access(data):
 
 
 @register(
-    name="Share of population with electricity access",
+    name="Population|Electricity Access",
+    definition="Share of population with electricity access",
     unit="%",
     required_variables={"Population|Electricity Access", "Population"},
     sdg_parameters=SdgParameters(
@@ -942,7 +956,8 @@ def _share_of_pop_electricity_access(data):
 
 
 @register(
-    name="Share of population relying on solid fuels",
+    name="Population|Relying on Solid Fuels",
+    definition="Share of population relying on solid fuels",
     unit="%",
     required_variables={"Population|Relying on Solid Fuels", "Population"},
     sdg_parameters=SdgParameters(
@@ -973,6 +988,24 @@ def _share_of_pop_solid_fuels(data):
 )
 def _share_of_food_waste(data):
     return data["Food waste"].copy() / data["Food Demand"].copy()
+
+
+@register(
+    name="Food Waste|Per capita",
+    definition="mount of food (agriculture and livestock) per capita that is disposed and not consumed",
+    unit="kcal/cap/day",
+    required_variables={"Food Waste|Per capita"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="12.3.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 0.15),
+        ],
+    ),
+)
+def _share_of_food_waste(data):
+    return data["Food Waste|Per capita"].copy()
 
 
 @register(
@@ -1075,7 +1108,8 @@ def get_requirements_intersection(
     for key, indicator in indicators.items():
         if key == name:
             continue
-        intersection = required_variables.intersection(indicator.required_variables)
+        intersection = required_variables.intersection(
+            indicator.required_variables)
         if intersection:
             result[key] = intersection
     return result

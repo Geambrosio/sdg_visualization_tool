@@ -100,6 +100,8 @@ class Indicator:
         Its name
     unit : str
         Its unit of measurement
+    definition : str, optional
+        Its description, by default None
     required_variables : set
         Required variables to compute it
     sdg_parameters : SdgParameters
@@ -123,6 +125,7 @@ class Indicator:
     sdg_parameters: List[SdgParameters]
     equation: IndicatorEquation = field(repr=False)
     targets: list = field(default_factory=list)
+    definition: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.sdg_parameters, list):
@@ -378,6 +381,7 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
 
+
 @register(
     name="Price|Agriculture|Livestock|Index",
     definition="weighted average price index of livestock",
@@ -387,6 +391,7 @@ def _compute_food_price(data):
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
+
 
 @register(
     name="Price|Agriculture|Non-Energy Crops|Index",
@@ -473,6 +478,7 @@ def _compute_non_energy_agricultural_production(data):
 def _compute_agricultural_area(data):
     return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
 
+
 @register(
     name="Agricultural Area (share)",
     definition="Agricultural area used for crop and pasture",
@@ -485,9 +491,12 @@ def _compute_agricultural_area(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
-    return (data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy())/data["Land Cover"].copy()
+    return (
+        data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
+    ) / data["Land Cover"].copy()
 
-@register(  #Maybe this indicator seems a bit over the reasonable due to the averaging. Keep it or not?
+
+@register(  # Maybe this indicator seems a bit over the reasonable due to the averaging. Keep it or not?
     name="Agricultural Yield",
     definition="Mean agricultural yields for cereal, oilcrops and sugarcrops",
     unit="t DM/ha/yr",
@@ -500,10 +509,10 @@ def _compute_agricultural_area(data):
 )
 def _compute_agricultural_yields(data):
     return (
-        (data["Yield|Sugarcrops"].copy()
+        data["Yield|Sugarcrops"].copy()
         + data["Yield|Oilcrops"].copy()
-        + data["Yield|Cereal"].copy())/3
-    )
+        + data["Yield|Cereal"].copy()
+    ) / 3
 
 
 @register(
@@ -596,9 +605,7 @@ def _compute_global_mean_temperature_increase(data):
     ),
 )
 def _compute_water_withdrawal(data):
-    return (
-        data["Water Withdrawal"].copy()
-    )
+    return data["Water Withdrawal"].copy()
 
 
 @register(
@@ -766,7 +773,7 @@ def _compute_share_of_urban_population(data):
 
 @register(
     name="Agricultural Production|Non-Energy",
-    definition="Total food and feed production", 
+    definition="Total food and feed production",
     unit="million t DM/yr",
     required_variables={"Agricultural Production|Non-Energy"},
     sdg_parameters=SdgParameters(
@@ -796,7 +803,7 @@ def _compute_gdp_(data):
 
 @register(
     name="Population|Drinking Water Access",
-    definition="Proportion of population using safely managed drinking water services", 
+    definition="Proportion of population using safely managed drinking water services",
     unit="%",
     required_variables={"Population|Drinking Water Access", "Population"},
     sdg_parameters=[
@@ -806,11 +813,11 @@ def _compute_gdp_(data):
             is_main=False,
             target_list=[
                 SdgAbsoluteTarget(
-                    "UN SDG 2023",  #Refer to Global Indicator Framework 2023 XLSX file https://unstats.un.org/sdgs/indicators/indicators-list/
+                    "UN SDG 2023",  # Refer to Global Indicator Framework 2023 XLSX file https://unstats.un.org/sdgs/indicators/indicators-list/
                     2030,
                     1,
-               ),
-            ]
+                ),
+            ],
         ),
         SdgParameters(
             is_indicator=False,
@@ -820,7 +827,7 @@ def _compute_gdp_(data):
     ],
 )
 def _compute_drinking_water_(data):
-    return data["Population|Drinking Water Access"].copy()/data["Population"].copy()
+    return data["Population|Drinking Water Access"].copy() / data["Population"].copy()
 
 
 @register(

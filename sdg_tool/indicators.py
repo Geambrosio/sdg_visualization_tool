@@ -1086,7 +1086,7 @@ def _share_population_drinking_water(data):
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="2.1",
-        is_main=True,
+        is_main=False,
         target_list=[
             SdgAbsoluteTarget("UN SDG 2023", 2030, 0.0),
         ],
@@ -1094,6 +1094,24 @@ def _share_population_drinking_water(data):
 )
 def _population_risk_hunger(data):
     return data["Population|Risk of Hunger"].copy()
+
+# remember to create a template for the SDG tool to be used in the RT. I only need variable name and unit for it
+
+
+@register(
+    name="Emissions|CO2|Industry and Industrial Processes",
+    definition="Industry and Industrial Processes CO2 emission per unit of value added",
+    unit="Mt CO2/yr/US$",  # double check
+    required_variables={
+        "Emissions|CO2|Industry and Industrial Processes", "GDP|PPP"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="9.4.1",
+        is_main=True,
+    ),
+)
+def _co2_industry_emiss_intensity(data):
+    return data["Emissions|CO2|Industry and Industrial Processes"].copy()/data["GDP|PPP"].copy()
 
 
 def get_requirements_intersection(

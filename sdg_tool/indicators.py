@@ -992,7 +992,7 @@ def _share_of_food_waste(data):
 
 @register(
     name="Food Waste|Per capita",
-    definition="mount of food (agriculture and livestock) per capita that is disposed and not consumed",
+    definition="amount of food (agriculture and livestock) per capita that is disposed and not consumed",
     unit="kcal/cap/day",
     required_variables={"Food Waste|Per capita"},
     sdg_parameters=SdgParameters(
@@ -1043,7 +1043,8 @@ def _area_water_scarcity(data):
 
 
 @register(
-    name="Population under water scarcity",
+    name="Population|Severe Water Stress",
+    definition="Population living under water scarcity",
     unit="million",
     required_variables={"Water Scarcity|Population"},
     sdg_parameters=SdgParameters(
@@ -1060,7 +1061,8 @@ def _area_water_scarcity(data):
 
 
 @register(
-    name="Share of population with access to drinking water",
+    name="Population|Drinking Water Access",
+    definition="Share of population with access to drinking water",
     unit="%",
     required_variables={"Population|Drinking Water Access", "Population"},
     sdg_parameters=SdgParameters(
@@ -1076,7 +1078,22 @@ def _share_population_drinking_water(data):
     return data["Population|Drinking Water Access"].copy() / data["Population"].copy()
 
 
-# stopped here
+@register(
+    name="Population|Risk of Hunger",
+    definition="Number of people at risk of hunger",
+    unit="million",
+    required_variables={"Population|Risk of Hunger"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="2.1",
+        is_main=True,
+        target_list=[
+            SdgAbsoluteTarget("UN SDG 2023", 2030, 0.0),
+        ],
+    ),
+)
+def _population_risk_hunger(data):
+    return data["Population|Risk of Hunger"].copy()
 
 
 def get_requirements_intersection(

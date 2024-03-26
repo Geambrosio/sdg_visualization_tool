@@ -374,7 +374,7 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
 
 
 @register(
-    name="Price|Agriculture|Non-Energy Crops and Livestock|Index",
+    name="Food Price Index",
     definition="Food Price index for non-energy crops and livestock",
     unit="index (2020 = 1)",
     required_variables={
@@ -387,7 +387,7 @@ def _compute_food_price(data):
 
 
 @register(
-    name="Price|Agriculture|Livestock|Index",
+    name="Livestock Price Index",
     definition="weighted average price index of livestock",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Livestock|Index"},
@@ -399,7 +399,7 @@ def _compute_food_price(data):
 
 
 @register(
-    name="Price|Agriculture|Non-Energy Crops|Index",
+    name="Non-Energy Crop Price Index",
     definition="weighted average price index of Non-Energy Crops",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
@@ -410,23 +410,23 @@ def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
 
 
-@register(
-    name="Land Cover|Forest",
-    definition="Forest area",
-    unit="million ha",
-    required_variables={"Land Cover|Forest"},
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="15", is_main=False
-    ),  # test suggestion: if is_indicator = True, number must be: x.x.x
-    #  add functionality to select main indicators per project, not just defined by PICASSO team
-)
-def _compute_forestland(data):
-    return data["Land Cover|Forest"].copy()
+# @register(
+#     name="Land Cover|Forest",
+#     definition="Forest area",
+#     unit="million ha",
+#     required_variables={"Land Cover|Forest"},
+#     sdg_parameters=SdgParameters(
+#         is_indicator=False, number="15", is_main=False
+#     ),  # test suggestion: if is_indicator = True, number must be: x.x.x
+#     #  add functionality to select main indicators per project, not just defined by PICASSO team
+# )
+# def _compute_forestland(data):
+#     return data["Land Cover|Forest"].copy()'
 
 
 @register(
-    name="Land Cover|Forest (share)",
-    definition="Share of forestland",
+    name="Forestland (share)",
+    definition="Share of forestland in total land area",
     unit="%",
     required_variables={
         "Land Cover|Forest",
@@ -444,13 +444,13 @@ def _compute_forestland(data):
                 1.0,
                 False,
             ),
-            SdgRelativeTarget(
-                "van Vuuren et al. 2022",
-                2020,
-                2050,
-                1.0,
-                False,
-            ),
+            # SdgRelativeTarget(                ## make a way that the latest value remain for the following years
+            #     "van Vuuren et al. 2022",
+            #     2020,
+            #     2050,
+            #     1.0,
+            #     False,
+            # ),
         ],
     ),
 )
@@ -459,7 +459,7 @@ def _compute_share_of_forestland(data):
 
 
 @register(
-    name="Agricultural Production|Non-Energy",
+    name="Non-Energy Agricultural Production",
     definition="Food and feed agricultural production",
     unit="million t DM/yr",
     required_variables={
@@ -472,25 +472,28 @@ def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
 
 
-@register(
-    name="Agricultural Area",
-    definition="Agricultural area used for crop and pasture",
+@register(  # It is a Planetary boundary
+    name="Cropland",
+    definition="Agricultural cropland for food and feed",
     unit="million ha",
     required_variables={
-        "Land Cover|Pasture",
         "Land Cover|Cropland",
     },
     sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False),
+        is_indicator=False, number="2", is_main=False, target_list=[
+            # Add reference Willett EAT-Lancet
+            # https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(18)31788-4/fulltext
+            SdgAbsoluteTarget("Willett et al. 2019", 2005, 13.0),
+        ],),
 )
 def _compute_agricultural_area(data):
-    return data["Land Cover|Pasture"].copy() + data["Land Cover|Cropland"].copy()
+    return data["Land Cover|Cropland"].copy()
 
 
 @register(
     name="Agricultural Area (share)",
-    definition="Agricultural area used for crop and pasture",
-    unit="million ha",
+    definition="Agricultural area used for crop and pasture relative to total land area",
+    unit="%",
     required_variables={
         "Land Cover|Pasture",
         "Land Cover|Cropland",
@@ -505,50 +508,52 @@ def _compute_agricultural_area(data):
     ) / data["Land Cover"].copy()
 
 
-@register(  # Maybe this indicator seems a bit over the reasonable due to the averaging. Keep it or not?
-    name="Agricultural Yield",
-    definition="Mean agricultural yields for cereal, oilcrops and sugarcrops",
-    unit="t DM/ha/yr",
-    required_variables={
-        "Yield|Sugarcrops",
-        "Yield|Oilcrops",
-        "Yield|Cereal",
-    },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False),
-)
-def _compute_agricultural_yields(data):
-    return (
-        data["Yield|Sugarcrops"].copy()
-        + data["Yield|Oilcrops"].copy()
-        + data["Yield|Cereal"].copy()
-    ) / 3
+# @register(  # Maybe this indicator seems a bit over the reasonable due to the averaging. Keep it or not?
+#     name="Agricultural Yield",
+#     definition="Mean agricultural yields for cereal, oilcrops and sugarcrops",
+#     unit="t DM/ha/yr",
+#     required_variables={
+#         "Yield|Sugarcrops",
+#         "Yield|Oilcrops",
+#         "Yield|Cereal",
+#     },
+#     sdg_parameters=SdgParameters(
+#         is_indicator=False, number="2", is_main=False),
+# )
+# def _compute_agricultural_yields(data):
+#     return (
+#         data["Yield|Sugarcrops"].copy()
+#         + data["Yield|Oilcrops"].copy()
+#         + data["Yield|Cereal"].copy()
+#     ) / 3
 
 
 @register(
-    name="Nitrogen|Cropland Budget|Inputs",
+    name="Nitrogen use on Cropland",
     definition="Total nitrogen inputs on agriculture",
     unit="Tg N/yr",
     required_variables={
         "Fertilizer Use|Nitrogen",
     },
     sdg_parameters=[
-        SdgParameters(
-            is_indicator=False,
-            number="2",
-            is_main=False,
-            target_list=[
-                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90.0),
-                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0),
-            ],
-        ),
+        # SdgParameters(
+        #     is_indicator=False,
+        #     number="2",
+        #     is_main=False,
+        #     target_list=[
+        #         SdgAbsoluteTarget("Willett et al. 2019", 2030, 90.0),
+        #         SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0),
+        #     ],
+        # ),
         SdgParameters(
             is_indicator=False,
             number="15",
             is_main=False,
             target_list=[
-                SdgAbsoluteTarget("Soergel et al. 2021", 2030, 90.0),
-                SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0),
+                # Add reference Willett EAT-Lancet
+                # https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(18)31788-4/fulltext
+                SdgAbsoluteTarget("Willett et al. 2019", 2030, 90.0),
+                # SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0), no need for another target as it uses the same as 2030
             ],
         ),
     ],
@@ -558,38 +563,39 @@ def _compute_nitrogen_use(data):
 
 
 @register(
-    name="Temperature|Global Mean",
+    name="Global Mean Temperature Increase",
     definition="Global Mean Temperature Increase (GMTI) since pre-industrial era",
     unit="°C",
     required_variables={
         "Temperature|Global Mean",
     },
     sdg_parameters=[
-        SdgParameters(
-            is_indicator=False,
-            number="3",
-            is_main=False,
-            target_list=[
-                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
-                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
-            ],
-        ),
-        SdgParameters(
-            is_indicator=False,
-            number="11",
-            is_main=False,
-            target_list=[
-                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
-                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
-            ],
-        ),
+        # SdgParameters(
+        #     is_indicator=False,
+        #     number="3",
+        #     is_main=False,
+        #     target_list=[
+        #         SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
+        #         SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
+        #     ],
+        # ),
+        # SdgParameters(
+        #     is_indicator=False,
+        #     number="11",
+        #     is_main=False,
+        #     target_list=[
+        #         SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
+        #         SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
+        #     ],
+        # ),
         SdgParameters(
             is_indicator=False,
             number="13",
             is_main=True,
             target_list=[
-                SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),
-                SdgAbsoluteTarget("Paris Agreement", 2100, 1.5),
+                # SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),  #Remove 2 degree as target
+                # For planetary boundaries, the initial target year should always be the earliest possible
+                SdgAbsoluteTarget("Paris Agreement", 2005, 1.5),
             ],
         ),
     ],
@@ -599,7 +605,7 @@ def _compute_global_mean_temperature_increase(data):
 
 
 @register(
-    name="Water Withdrawal",
+    name="Water Consumption",
     definition=" Water Withdrawal for electricity, industrial, irrigation and municipal use",
     unit="km3/yr",
     required_variables={
@@ -609,9 +615,11 @@ def _compute_global_mean_temperature_increase(data):
         is_indicator=False,
         number="6",
         is_main=False,
-        # Water stress definition in 6.4.2: freshwater withdrawal as a proportion of available freshwater resources.
-        # Can we have available freshwater from IMAGE? -> We can from Lotte's work on water indicators
-        # The sum of the required variable is always higher than the variable "Water Withdrawal". Why? Shouldn't be equal?
+        target_list=[
+            # For planetary boundaries, the initial target year should always be the earliest possible
+            # https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(18)31788-4/fulltext
+            SdgAbsoluteTarget("Willett et al. 2019", 2005, 2500.0),
+        ],
     ),
 )
 def _compute_water_withdrawal(data):
@@ -619,7 +627,7 @@ def _compute_water_withdrawal(data):
 
 
 @register(
-    name="Population|Electricity Access",
+    name="Electricity Access (share)",
     definition="Share of population with electricity access",
     unit="%",
     required_variables={"Population|Electricity Access", "Population"},
@@ -634,12 +642,12 @@ def _compute_water_withdrawal(data):
                 1,
                 False,
             ),
-            SdgAbsoluteTarget(
-                "van Vuuren et al. 2022",
-                2050,
-                1,
-                False,
-            ),
+            # SdgAbsoluteTarget(
+            #     "van Vuuren et al. 2022",
+            #     2050,
+            #     1,
+            #     False,
+            # ),
         ],
     ),
 )
@@ -648,8 +656,8 @@ def _compute_proportion_of_population_with_access_to_electricity(data):
 
 
 @register(
-    name="Primary Energy (intensity)",
-    definition="Primary energy per GDP|PPP",
+    name="Primary Energy per US$",
+    definition="Primary energy per unit of GDP PPP",
     unit="EJ/billion US$2010",
     required_variables={"Primary Energy", "GDP|PPP"},
     sdg_parameters=SdgParameters(
@@ -663,7 +671,7 @@ def _compute_primary_energy_intensity(data):
 
 
 @register(
-    name="Price|Carbon",
+    name="Carbon price",
     definition="CO2 emission price",
     unit="US$2010/t CO2",
     required_variables={"Price|Carbon"},
@@ -678,8 +686,8 @@ def _compute_co2_price(data):
 
 
 @register(
-    name="Land Cover|Cropland|Energy Crops (share)",
-    definition="Bioenergy land use share",
+    name="Bioenergy cropland (share)",
+    definition="Bioenergy cropland in relation to total land area",
     unit="%",
     required_variables={"Land Cover|Cropland|Energy Crops", "Land Cover"},
     sdg_parameters=SdgParameters(
@@ -693,7 +701,7 @@ def _compute_bioenergy_land_use_share(data):
 
 
 @register(  # the growth part is missing, there is only the per capita
-    name="GDPpcap|PPP|Growth rate",
+    name="Growth rate of GDP per capita",
     definition="GDP/cap (PPP) growth rate",
     unit="%",
     required_variables={"GDP|PPP", "Population"},
@@ -1096,6 +1104,22 @@ def _population_risk_hunger(data):
     return data["Population|Risk of Hunger"].copy()
 
 # remember to create a template for the SDG tool to be used in the RT. I only need variable name and unit for it
+
+
+@register(
+    name="Inequality index|Gini",
+    definition="Gini coefficient",
+    unit="index",  # double check
+    required_variables={
+        "Inequality index|Gini"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="10",
+        is_main=True,
+    ),
+)
+def _gini(data):
+    return data["vInequality index|Gini"].copy()
 
 
 @register(

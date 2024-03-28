@@ -773,7 +773,7 @@ def _compute_material_recycling_rate(data):
 
 
 @register(
-    name="Population|Urban|Share",
+    name="Urban Population (share)",
     definition="share of population living in urban areas",
     unit="%",
     required_variables={
@@ -791,7 +791,7 @@ def _compute_share_of_urban_population(data):
 
 
 @register(
-    name="Agricultural Production|Non-Energy",
+    name="Non-energy Agricultural Production",
     definition="Total food and feed production",
     unit="million t DM/yr",
     required_variables={"Agricultural Production|Non-Energy"},
@@ -806,7 +806,7 @@ def _compute_total_food_production(data):
 
 
 @register(
-    name="GDP|PPP",
+    name="GDP (PPP)",
     definition="Gross Domestic Product based on purchasing power parity",
     unit="billion US$2010/yr",
     required_variables={"GDP|PPP"},
@@ -821,7 +821,7 @@ def _compute_gdp_(data):
 
 
 @register(
-    name="Population|Drinking Water Access",
+    name="Drinking Water Access (share)",
     definition="Proportion of population using safely managed drinking water services",
     unit="%",
     required_variables={"Population|Drinking Water Access", "Population"},
@@ -868,6 +868,7 @@ def _compute_energy_demand_public_transport_pc_(data):
 
 @register(
     name="Net GHG emissions",
+    definition="GHG positive and negative emissions",
     unit="Mt CO2-equiv/yr",
     required_variables={
         "Emissions|Kyoto Gases"
@@ -884,6 +885,7 @@ def _compute_net_ghg_emissions_(data):
 
 @register(
     name="Net GHG emissions per capita",
+    definition="GHG positive and negative emissions per capita",
     unit="Mt CO2-equiv/yr/pc",
     required_variables={
         "Emissions|Kyoto Gases",
@@ -901,6 +903,7 @@ def _compute_net_ghg_emissions_pc_(data):
 
 @register(
     name="Energy Demand",
+    definition="Total final energy demand",
     unit="EJ/yr",
     required_variables={"Final Energy"},
     sdg_parameters=SdgParameters(
@@ -915,6 +918,7 @@ def _compute_energy_demand_(data):
 
 @register(
     name="Energy Demand per capita",
+    definition="Total final energy demand per capita",
     unit="EJ/yr/pc",
     required_variables={"Final Energy", "Population"},
     sdg_parameters=SdgParameters(
@@ -928,7 +932,7 @@ def _compute_energy_demand_(data):
 
 
 @register(
-    name="Population|Sanitation Access",
+    name="Sanitation Access (share)",
     definition="Share of population with sanitation access",
     unit="%",
     required_variables={"Population|Sanitation Acces", "Population"},
@@ -946,7 +950,7 @@ def _share_of_pop_sanitation_access(data):
 
 
 @register(
-    name="Population|Electricity Access",
+    name="Electricity Access (share)",
     definition="Share of population with electricity access",
     unit="%",
     required_variables={"Population|Electricity Access", "Population"},
@@ -964,8 +968,8 @@ def _share_of_pop_electricity_access(data):
 
 
 @register(
-    name="Population|Relying on Solid Fuels",
-    definition="Share of population relying on solid fuels",
+    name="Solid Fuels (share)",
+    definition="Share of population relying on solid fuels",  # for cooking?
     unit="%",
     required_variables={"Population|Relying on Solid Fuels", "Population"},
     sdg_parameters=SdgParameters(
@@ -982,9 +986,10 @@ def _share_of_pop_solid_fuels(data):
 
 
 @register(
-    name="Share of food waste",
+    name="Food waste (share)",
+    definition="Food waste per capita by food demand per capita",
     unit="%",
-    required_variables={"Food Demand", "Food waste"},
+    required_variables={"Food Demand", "Food Waste|Per capita"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="12.3.1",
@@ -995,21 +1000,18 @@ def _share_of_pop_solid_fuels(data):
     ),
 )
 def _share_of_food_waste(data):
-    return data["Food waste"].copy() / data["Food Demand"].copy()
+    return data["Food Waste|Per capita"].copy() / data["Food Demand"].copy()
 
 
 @register(
-    name="Food Waste|Per capita",
-    definition="amount of food (agriculture and livestock) per capita that is disposed and not consumed",
+    name="Food Waste (per capita)",
+    definition="Amount of food (agriculture and livestock) per capita that is disposed and not consumed",
     unit="kcal/cap/day",
     required_variables={"Food Waste|Per capita"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="12.3.1",
         is_main=True,
-        target_list=[
-            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 0.15),
-        ],
     ),
 )
 def _share_of_food_waste(data):
@@ -1018,15 +1020,19 @@ def _share_of_food_waste(data):
 
 @register(
     name="Radiative forcing",
+    definition="Change in Earth's energy balance",
     unit="W/m2",
     required_variables={"Forcing"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="13",
         is_main=False,
-        #  target_list=[
-        #      SdgAbsoluteTarget("find source", 2100, 1.9),
-        #  ],
+         target_list=[
+             # What is the original source of this target?
+             SdgAbsoluteTarget("find source", 2100, 1.9),
+             # What is the original source of this target?
+             SdgAbsoluteTarget("find source", 2100, 2.6),
+         ],
     ),
 )
 def _radiative_forcing(data):
@@ -1034,16 +1040,14 @@ def _radiative_forcing(data):
 
 
 @register(
-    name="Area under water scarcity",
+    name="Water scarcity (area)",
+    definition="area under water scarcity",
     unit="million ha",
     required_variables={"Water Scarcity|Area"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="6.4.2",
         is_main=True,
-        #  target_list=[
-        #      SdgAbsoluteTarget("find source", 2100, 1.9),
-        #  ],
     ),
 )
 def _area_water_scarcity(data):
@@ -1051,7 +1055,7 @@ def _area_water_scarcity(data):
 
 
 @register(
-    name="Population|Severe Water Stress",
+    name="Water Stress (population)",
     definition="Population living under water scarcity",
     unit="million",
     required_variables={"Water Scarcity|Population"},
@@ -1059,9 +1063,6 @@ def _area_water_scarcity(data):
         is_indicator=True,
         number="6.4.2",
         is_main=True,
-        #  target_list=[
-        #      SdgAbsoluteTarget("find source", 2100, 1.9),
-        #  ],
     ),
 )
 def _area_water_scarcity(data):
@@ -1069,7 +1070,7 @@ def _area_water_scarcity(data):
 
 
 @register(
-    name="Population|Drinking Water Access",
+    name="Drinking Water Access (share)",
     definition="Share of population with access to drinking water",
     unit="%",
     required_variables={"Population|Drinking Water Access", "Population"},
@@ -1087,7 +1088,7 @@ def _share_population_drinking_water(data):
 
 
 @register(
-    name="Population|Risk of Hunger",
+    name="Risk of Hunger",
     definition="Number of people at risk of hunger",
     unit="million",
     required_variables={"Population|Risk of Hunger"},
@@ -1107,9 +1108,9 @@ def _population_risk_hunger(data):
 
 
 @register(
-    name="Inequality index|Gini",
+    name="Gini Inequality Index ",
     definition="Gini coefficient",
-    unit="index",  # double check
+    unit="%",  # double check
     required_variables={
         "Inequality index|Gini"},
     sdg_parameters=SdgParameters(
@@ -1123,7 +1124,7 @@ def _gini(data):
 
 
 @register(
-    name="Emissions|CO2|Industry and Industrial Processes",
+    name="Industrial CO2 Emissions intensity",
     definition="Industry and Industrial Processes CO2 emission per unit of value added",
     unit="Mt CO2/yr/US$",  # double check
     required_variables={

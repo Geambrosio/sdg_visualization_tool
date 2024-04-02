@@ -483,6 +483,7 @@ def _compute_non_energy_agricultural_production(data):
         is_indicator=False, number="2", is_main=False, target_list=[
             # Add reference Willett EAT-Lancet
             # https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(18)31788-4/fulltext
+            # target year should be 1st year of estimation because its a planetary boundary
             SdgAbsoluteTarget("Willett et al. 2019", 2005, 13.0),
         ],),
 )
@@ -552,7 +553,8 @@ def _compute_agricultural_area(data):
             target_list=[
                 # Add reference Willett EAT-Lancet
                 # https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(18)31788-4/fulltext
-                SdgAbsoluteTarget("Willett et al. 2019", 2030, 90.0),
+                # target year should be 1st year of estimation because its a planetary boundary
+                SdgAbsoluteTarget("Willett et al. 2019", 2005, 90.0),
                 # SdgAbsoluteTarget("Soergel et al. 2021", 2050, 90.0), no need for another target as it uses the same as 2030
             ],
         ),
@@ -832,7 +834,8 @@ def _compute_gdp_(data):
             is_main=False,
             target_list=[
                 SdgAbsoluteTarget(
-                    "UN SDG 2023",  # Refer to Global Indicator Framework 2023 XLSX file https://unstats.un.org/sdgs/indicators/indicators-list/
+                    # Refer to Global Indicator Framework 2023 XLSX file https://unstats.un.org/sdgs/indicators/indicators-list/
+                    "van Vuuren et al. 2022",
                     2030,
                     1,
                 ),
@@ -1031,7 +1034,7 @@ def _share_of_food_waste(data):
              # What is the original source of this target?
              SdgAbsoluteTarget("find source", 2100, 1.9),
              # What is the original source of this target?
-             SdgAbsoluteTarget("find source", 2100, 2.6),
+             # SdgAbsoluteTarget("find source", 2100, 2.6),
          ],
     ),
 )
@@ -1097,7 +1100,7 @@ def _share_population_drinking_water(data):
         number="2.1",
         is_main=False,
         target_list=[
-            SdgAbsoluteTarget("UN SDG 2023", 2030, 0.0),
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 0.0),
         ],
     ),
 )

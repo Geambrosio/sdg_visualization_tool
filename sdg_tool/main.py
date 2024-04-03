@@ -19,15 +19,19 @@ def main():
     args = parser.parse_args()
 
     input_file_path = Path(args.file_path)
-    output_file_path = input_file_path.with_suffix(".csv")
+    indicators_file_path = input_file_path.with_suffix(".indicators.csv")
+    targets_file_path = input_file_path.with_suffix(".targets.csv")
     print(f"Input file: {input_file_path}")
-    print(f"Output file: {output_file_path}")
+    print(f"Output file: {indicators_file_path}")
 
     dataset = sdg.SdgData(
         data=xr.open_dataset(input_file_path).compute(), indicators=default_indicators
     )
-    include_header = True
-    with open(output_file_path, "w") as csv_file:
+    include_indicator_header = True
+    include_target_header = True
+    with open(indicators_file_path, "w") as indicators_file, open(
+        targets_file_path, "w"
+    ) as targets_file:
         for indicator in dataset.indicators.values():
             missing_variables = indicator.missing_variables(dataset)
             if missing_variables:
@@ -44,7 +48,22 @@ def main():
                 .reset_index()
             )
             df.insert(loc=4, column="Unit", value=da.attrs["unit"])
-            df.to_csv(csv_file, index=False, header=include_header)
-            include_header = False
+            df.to_csv(indicators_file, index=False, header=include_indicator_header)
+            #
+            if indicator.sdg_parameters and indicator.sdg_parameters[0].target_list:
+                target = indicator.sdg_parameters[0].target_list[0]
+                value = target.calc_target(da.sel(Region="World"))
+                df = (
+                    value.expand_dims(Indicator=[indicator.name], axis=-1)
+                    .expand_dims(Source=[target.source], axis=-1)
+                    .to_dataset(dim="Time")
+                    .to_dataframe()
+                    .reset_index()
+                )
+                df.insert(loc=5, column="Unit", value=da.attrs["unit"])
+                df.to_csv(targets_file, index=False, header=include_target_header)
+                include_target_header = False
+            #
+            include_indicator_header = False
 
     dump_indicators_to_json(input_file_path.with_suffix(".json"))

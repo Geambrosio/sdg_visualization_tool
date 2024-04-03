@@ -439,18 +439,11 @@ def _compute_food_price(data):
         target_list=[
             SdgRelativeTarget(
                 "van Vuuren et al. 2022",
-                2020,
+                2015,
                 2030,
                 1.0,
                 False,
             ),
-            # SdgRelativeTarget(                ## make a way that the latest value remain for the following years
-            #     "van Vuuren et al. 2022",
-            #     2020,
-            #     2050,
-            #     1.0,
-            #     False,
-            # ),
         ],
     ),
 )
@@ -597,7 +590,7 @@ def _compute_nitrogen_use(data):
             target_list=[
                 # SdgAbsoluteTarget("Paris Agreement", 2100, 2.0),  #Remove 2 degree as target
                 # For planetary boundaries, the initial target year should always be the earliest possible
-                SdgAbsoluteTarget("Paris Agreement", 2005, 1.5),
+                SdgAbsoluteTarget("UNFCCC, 2015", 2005, 1.5),
             ],
         ),
     ],
@@ -658,7 +651,7 @@ def _compute_proportion_of_population_with_access_to_electricity(data):
 
 
 @register(
-    name="Primary Energy per US$",
+    name="Primary Energy intensity (per US$)",
     definition="Primary energy per unit of GDP PPP",
     unit="EJ/billion US$2010",
     required_variables={"Primary Energy", "GDP|PPP"},
@@ -720,7 +713,7 @@ def _compute_gdp_growth_per_capita(data):
 
 
 @register(
-    name="GDP emission intensity",
+    name="GDP intensity (per Mt CO2-equiv emission)",
     unit="billion US$2010/Mt CO2-equiv",
     required_variables={"GDP|PPP", "Emissions|Kyoto Gases"},
     sdg_parameters=SdgParameters(
@@ -833,12 +826,7 @@ def _compute_gdp_(data):
             number="6.1.1",
             is_main=False,
             target_list=[
-                SdgAbsoluteTarget(
-                    # Refer to Global Indicator Framework 2023 XLSX file https://unstats.un.org/sdgs/indicators/indicators-list/
-                    "van Vuuren et al. 2022",
-                    2030,
-                    1,
-                ),
+                SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 1.0),
             ],
         ),
         SdgParameters(
@@ -1032,7 +1020,7 @@ def _share_of_food_waste(data):
         is_main=False,
          target_list=[
              # What is the original source of this target?
-             SdgAbsoluteTarget("find source", 2100, 1.9),
+             SdgAbsoluteTarget("UNFCCC, 2015", 2100, 1.9),
              # What is the original source of this target?
              # SdgAbsoluteTarget("find source", 2100, 2.6),
          ],
@@ -1051,6 +1039,9 @@ def _radiative_forcing(data):
         is_indicator=True,
         number="6.4.2",
         is_main=True,
+        target_list=[
+            SdgRelativeTarget("van Vuuren et al. 2022", 2015, 2030, 1.0),
+        ],
     ),
 )
 def _area_water_scarcity(data):
@@ -1058,7 +1049,7 @@ def _area_water_scarcity(data):
 
 
 @register(
-    name="Water Stress (population)",
+    name="Water scarcity (population)",
     definition="Population living under water scarcity",
     unit="million",
     required_variables={"Water Scarcity|Population"},
@@ -1127,7 +1118,7 @@ def _gini(data):
 
 
 @register(
-    name="Industrial CO2 Emissions intensity",
+    name="Industrial CO2 Emissions intensity (per US$)",
     definition="Industry and Industrial Processes CO2 emission per unit of value added",
     unit="Mt CO2/yr/US$",  # double check
     required_variables={
@@ -1140,6 +1131,44 @@ def _gini(data):
 )
 def _co2_industry_emiss_intensity(data):
     return data["Emissions|CO2|Industry and Industrial Processes"].copy()/data["GDP|PPP"].copy()
+
+
+@register(
+    name="BII Plants",
+    definition="Terrestrial Biodiversity Intactness Index for plants (based on land use)",
+    unit="%",
+    required_variables={
+        "Terrestrial Biodiversity|BII"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="15",
+        is_main=False,
+        target_list=[
+            SdgRelativeTarget("van Vuuren et al. 2022", 2020, 2030, 1.0),
+        ],
+    ),
+)
+def _co2_industry_emiss_intensity(data):
+    return data["Terrestrial Biodiversity|BII"].copy()
+
+
+@register(
+    name="MSA Plants",
+    definition="Terrestrial Biodiversity for plants - Mean Species Abundance (based on land use, nitrogen deposition and climate change)",
+    unit="%",
+    required_variables={
+        "Terrestrial Biodiversity|MSA"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="15",
+        is_main=False,
+        target_list=[
+            SdgRelativeTarget("van Vuuren et al. 2022", 2020, 2030, 1.0),
+        ],
+    ),
+)
+def _co2_industry_emiss_intensity(data):
+    return data["Terrestrial Biodiversity|MSA"].copy()
 
 
 def get_requirements_intersection(

@@ -1136,7 +1136,7 @@ def _co2_industry_emiss_intensity(data):
         number="15",
         is_main=False,
         target_list=[
-            SdgRelativeTarget("van Vuuren et al. 2022", 2005, 0.9),
+            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 0.9),
         ],
     ),
 )
@@ -1154,7 +1154,7 @@ def _bii(data):
         number="15",
         is_main=True,
         target_list=[
-            SdgRelativeTarget("van Vuuren et al. (submitted)", 2005, 0.9),
+            SdgAbsoluteTarget("van Vuuren et al. (submitted)", 2030, 0.9),
         ],
     ),
 )
@@ -1203,7 +1203,7 @@ def _consumption_pc(data):
         number="1",
         is_main=False,
         target_list=[
-            SdgRelativeTarget("van Vuuren et al. (submitted)", 2005, 276),
+            SdgAbsoluteTarget("van Vuuren et al. (submitted)", 2005, 276),
         ],
     ),
 )

@@ -303,7 +303,8 @@ def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
         flags=re.VERBOSE,
     )
 
-    required_variables = get_var_names.findall(clean_comments(get_source(function)))
+    required_variables = get_var_names.findall(
+        clean_comments(get_source(function)))
 
     if not required_variables:
         raise ValueError(
@@ -368,7 +369,8 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
         # required_variables is computed automatically
         # when not provided as an argument
         if "required_variables" not in kwargs:
-            kwargs["required_variables"] = _get_requirements_from_function(function)
+            kwargs["required_variables"] = _get_requirements_from_function(
+                function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
@@ -379,8 +381,10 @@ def register(*, name: str, cls: Indicator = Indicator, **kwargs) -> IndicatorEqu
     name="Food Price Index",
     definition="Food Price index for non-energy crops and livestock",
     unit="index (2020 = 1)",
-    required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    required_variables={
+        "Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
@@ -388,10 +392,11 @@ def _compute_food_price(data):
 
 @register(
     name="Livestock Price Index",
-    definition="weighted average price index of livestock",
+    definition="Weighted average price index of livestock",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Livestock|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
@@ -399,10 +404,11 @@ def _compute_food_price(data):
 
 @register(
     name="Non-Energy Crop Price Index",
-    definition="weighted average price index of Non-Energy Crops",
+    definition="Weighted average price index of Non-Energy Crops",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
@@ -456,7 +462,8 @@ def _compute_share_of_forestland(data):
     required_variables={
         "Agricultural Production|Non-Energy",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -464,7 +471,7 @@ def _compute_non_energy_agricultural_production(data):
 
 @register(  # It is a Planetary boundary
     name="Cropland",
-    definition="Agricultural cropland for food and feed",
+    definition="Agricultural cropland for food, feed and energy",
     unit="million ha",
     required_variables={
         "Land Cover|Cropland",
@@ -494,7 +501,8 @@ def _compute_agricultural_area(data):
         "Land Cover|Cropland",
         "Land Cover",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area(data):
     return (
@@ -601,7 +609,7 @@ def _compute_global_mean_temperature_increase(data):
 
 @register(
     name="Water Consumption",
-    definition=" Water Withdrawal for electricity, industrial, irrigation and municipal use",
+    definition="Water Withdrawal for electricity, industrial, irrigation and municipal use",
     unit="km3/yr",
     required_variables={
         "Water Withdrawal",
@@ -727,8 +735,8 @@ def _compute_gdp_emission_intensity(data):
 
 
 @register(
-    name="Share of coal in energy mix",
-    unit="",
+    name="Coal in energy mix (share)",
+    unit="%",
     required_variables={"Primary Energy|Coal", "Primary Energy"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
@@ -744,7 +752,8 @@ def _share_of_coal_in_energy_mix(data):
     # rate is not possible. there is no total material comsumption
     name="Material recycling rate (plastics and chemicals)",
     unit="Mt/year",
-    required_variables={"Material recycling|Chemicals", "Material recycling|Plastics"},
+    required_variables={"Material recycling|Chemicals",
+                        "Material recycling|Plastics"},
     sdg_parameters=[
         SdgParameters(
             is_indicator=False,
@@ -768,7 +777,7 @@ def _compute_material_recycling_rate(data):
 
 @register(
     name="Urban Population (share)",
-    definition="share of population living in urban areas",
+    definition="Share of population living in urban areas",
     unit="%",
     required_variables={
         "Population|Urban",
@@ -840,7 +849,7 @@ def _compute_drinking_water_(data):
 
 
 @register(
-    name="Energy demand for public transport per capita",
+    name="Energy demand for public transport (per capita)",
     unit="EJ/yr/pc",
     required_variables={"Final Energy|Transportation|Passenger", "Population"},
     sdg_parameters=SdgParameters(
@@ -851,13 +860,14 @@ def _compute_drinking_water_(data):
 )
 def _compute_energy_demand_public_transport_pc_(data):
     return (
-        data["Final Energy|Transportation|Passenger"].copy() / data["Population"].copy()
+        data["Final Energy|Transportation|Passenger"].copy() /
+        data["Population"].copy()
     )
 
 
 @register(
     name="Net GHG emissions",
-    definition="GHG positive and negative emissions",
+    definition="GHG emissions and sink",
     unit="Mt CO2-equiv/yr",
     required_variables={
         "Emissions|Kyoto Gases"
@@ -873,8 +883,8 @@ def _compute_net_ghg_emissions_(data):
 
 
 @register(
-    name="Net GHG emissions per capita",
-    definition="GHG positive and negative emissions per capita",
+    name="Net GHG emissions (per capita)",
+    definition="GHG emissions and sink per capita",
     unit="Mt CO2-equiv/yr/pc",
     required_variables={
         "Emissions|Kyoto Gases",
@@ -906,7 +916,7 @@ def _compute_energy_demand_(data):
 
 
 @register(
-    name="Energy Demand per capita",
+    name="Energy Demand (per capita)",
     definition="Total final energy demand per capita",
     unit="EJ/yr/pc",
     required_variables={"Final Energy", "Population"},
@@ -1030,7 +1040,7 @@ def _radiative_forcing(data):
 
 @register(
     name="Water scarcity (area)",
-    definition="area under water scarcity",
+    definition="Area under water scarcity",
     unit="million ha",
     required_variables={"Water Scarcity|Area"},
     sdg_parameters=SdgParameters(
@@ -1062,24 +1072,6 @@ def _area_water_scarcity(data):
 
 
 @register(
-    name="Drinking Water Access (share)",
-    definition="Share of population with access to drinking water",
-    unit="%",
-    required_variables={"Population|Drinking Water Access", "Population"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="6.1.1",
-        is_main=True,
-        target_list=[
-            SdgAbsoluteTarget("van Vuuren et al. 2022", 2030, 1.0),
-        ],
-    ),
-)
-def _share_population_drinking_water(data):
-    return data["Population|Drinking Water Access"].copy() / data["Population"].copy()
-
-
-@register(
     name="Risk of Hunger",
     definition="Number of people at risk of hunger",
     unit="million",
@@ -1101,7 +1093,7 @@ def _population_risk_hunger(data):
 
 
 @register(
-    name="Gini Inequality Index ",
+    name="Gini Inequality Index",
     definition="Gini coefficient",
     unit="%",  # double check
     required_variables={"Inequality index|Gini"},
@@ -1119,7 +1111,8 @@ def _gini(data):
     name="Industrial CO2 Emissions intensity (per US$)",
     definition="Industry and Industrial Processes CO2 emission per unit of value added",
     unit="Mt CO2/yr/US$",  # double check
-    required_variables={"Emissions|CO2|Industry and Industrial Processes", "GDP|PPP"},
+    required_variables={
+        "Emissions|CO2|Industry and Industrial Processes", "GDP|PPP"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="9.4.1",
@@ -1134,7 +1127,7 @@ def _co2_industry_emiss_intensity(data):
 
 
 @register(
-    name="BII Plants",
+    name="BII (plants)",
     definition="Terrestrial Biodiversity Intactness Index for plants (based on land use)",
     unit="%",
     required_variables={"Terrestrial Biodiversity|BII"},
@@ -1143,30 +1136,79 @@ def _co2_industry_emiss_intensity(data):
         number="15",
         is_main=False,
         target_list=[
-            SdgRelativeTarget("van Vuuren et al. 2022", 2020, 2030, 1.0),
+            SdgRelativeTarget("van Vuuren et al. 2022", 2005, 0.9),
         ],
     ),
 )
-def _co2_industry_emiss_intensity(data):
+def _bii(data):
     return data["Terrestrial Biodiversity|BII"].copy()
 
 
 @register(
-    name="MSA Plants",
+    name="MSA (plants)",
     definition="Terrestrial Biodiversity for plants - Mean Species Abundance (based on land use, nitrogen deposition and climate change)",
     unit="%",
-    required_variables={"Terrestrial Biodiversity|MSA"},
+    required_variables={"Terrestrial Biodiversity|MSA Plants"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="15",
+        is_main=True,
+        target_list=[
+            SdgRelativeTarget("van Vuuren et al. (submitted)", 2005, 0.9),
+        ],
+    ),
+)
+def _msa(data):
+    return data["Terrestrial Biodiversity|MSA Plants"].copy()
+
+
+@register(
+    name="Natural Land",
+    definition="Natural land cover (Forest and other land)",
+    unit="million ha",
+    required_variables={"Land Cover|Forest|Natural Forest",
+                        "Land Cover|Other Natural Land"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="15",
         is_main=False,
+    ),
+)
+def _natural_land(data):
+    return data["Land Cover|Forest|Natural Forest"].copy() + data["Land Cover|Other Natural Land"].copy()
+
+
+@register(
+    name="Consumption (per capita)",
+    definition="Consumption per capita",
+    unit="US$",
+    required_variables={"Consumption", "Population"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="1",
+        is_main=False,
+    ),
+)
+def _consumption_pc(data):
+    return data["Consumption"].copy() / data["Population"].copy()
+
+
+@register(
+    name="Stratospheric Ozone",
+    definition="Tropospheric Ozone Forcing",
+    unit="W/m2",
+    required_variables={"Forcing|Tropospheric Ozone"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="1",
+        is_main=False,
         target_list=[
-            SdgRelativeTarget("van Vuuren et al. 2022", 2020, 2030, 1.0),
+            SdgRelativeTarget("van Vuuren et al. (submitted)", 2005, 276),
         ],
     ),
 )
-def _co2_industry_emiss_intensity(data):
-    return data["Terrestrial Biodiversity|MSA"].copy()
+def _ozone(data):
+    return data["Forcing|Tropospheric Ozone"].copy()
 
 
 def get_requirements_intersection(
@@ -1198,7 +1240,8 @@ def get_requirements_intersection(
     for key, indicator in indicators.items():
         if key == name:
             continue
-        intersection = required_variables.intersection(indicator.required_variables)
+        intersection = required_variables.intersection(
+            indicator.required_variables)
         if intersection:
             result[key] = intersection
     return result

@@ -1104,7 +1104,7 @@ def _population_risk_hunger(data):
     ),
 )
 def _gini(data):
-    return data["vInequality index|Gini"].copy()
+    return data["Inequality index|Gini"].copy()
 
 
 @register(
@@ -1148,7 +1148,7 @@ def _bii(data):
     name="MSA (plants)",
     definition="Terrestrial Biodiversity for plants - Mean Species Abundance (based on land use, nitrogen deposition and climate change)",
     unit="%",
-    required_variables={"Terrestrial Biodiversity|MSA Plants"},
+    required_variables={"Terrestrial Biodiversity|MSA|Plants"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="15",
@@ -1159,7 +1159,7 @@ def _bii(data):
     ),
 )
 def _msa(data):
-    return data["Terrestrial Biodiversity|MSA Plants"].copy()
+    return data["Terrestrial Biodiversity|MSA|Plants"].copy()
 
 
 @register(

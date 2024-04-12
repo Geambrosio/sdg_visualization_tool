@@ -6,6 +6,8 @@ from pandas import read_excel
 from xarray.backends import BackendEntrypoint
 from xarray.backends.common import _normalize_path
 
+import numpy as np
+
 
 class ReportingToolsBackendEntrypoint(BackendEntrypoint):
     """Add a new backend for read support to Xarray named "reporting-tool".
@@ -42,8 +44,11 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
         if "SDG" in df.columns:
             del df["SDG"]
 
+        df.columns = df.columns.astype(str)
+
         ds = (
-            df.pivot_table(index="Model Scenario Region Variable".split())
+            df.pivot_table(
+                index="Model Scenario Region Variable".split())
             .to_xarray()
             .to_array("Time")
             .to_dataset("Variable")

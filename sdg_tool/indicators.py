@@ -18,6 +18,7 @@ from matplotlib.pyplot import subplots
 from pydantic import BaseModel, ConfigDict, Field, computed_field, validator
 from xarray import DataArray
 
+from sdg_tool.data import SdgData
 from sdg_tool.targets import (
     SdgAbsolutePlanetaryTarget,
     SdgAbsoluteTarget,
@@ -26,8 +27,6 @@ from sdg_tool.targets import (
     SdgTargetABC,
     TargetReference,
 )
-
-from .data import SdgData
 
 TARGET_COLORS = itertools.cycle("gainsboro darkgrey".split())
 
@@ -59,11 +58,7 @@ class SdgParameters(BaseModel):
     --------
     >>> SdgParameters("2.c.1")
     >>> SdgParameters("15.1.1", False, False)
-    >>> SdgParameters(
-    ...     number = "15.1.1",
-    ...     is_indicator = False,
-    ...     is_main = False
-    ... )
+    >>> SdgParameters(number="15.1.1", is_indicator=False, is_main=False)
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -92,13 +87,12 @@ class SdgParameters(BaseModel):
         return f"Original SDG indicator? {self.is_indicator}\nIndicator number: {self.number}"
 
 
+# A type alias for indicator's equations,
+# they are supposed to receive a mutable mapping (SdgData or
+# xarray.Dataset, for instance), then proceed with some
+# calculation and return any object that can be attached
+# to the mutable mapping (array.DataArray, for instance)
 IndicatorEquation = Callable[[MutableMapping], Any]
-"""A type alias for indicator's equations,
-they are supposed to receive a mutable mapping (SdgData or
-xarray.Dataset, for instance), then proceed with some
-calculation and return any object that can be attached
-to the mutable mapping (array.DataArray, for instance)
-"""
 
 
 class Indicator(BaseModel):
@@ -240,8 +234,8 @@ class Indicator(BaseModel):
             )
 
 
+# The default indicators provided by this package are stored here
 default_indicators = {}
-"""The default indicators provided by this package are stored here"""
 
 
 def dump_indicators_to_json(path: Path):
@@ -333,7 +327,7 @@ def _get_requirements_from_function(function: IndicatorEquation) -> set[str]:
     return {x[1] for x in required_variables}
 
 
-def register(*, name: str, cls=Indicator, **kwargs) -> IndicatorEquation:
+def register(*, name: str, cls=Indicator, **kwargs):
     """Register an Indicator and the function to compute it.
 
     Parameters
@@ -378,12 +372,12 @@ def register(*, name: str, cls=Indicator, **kwargs) -> IndicatorEquation:
     ...     unit="index (2010 = 1)",
     ...     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
     ...     sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1"),
-    ...     function = compute_food_price
+    ...     function=compute_food_price,
     ... )
     """
 
     @wraps
-    def decorator(function: IndicatorEquation) -> IndicatorEquation:
+    def decorator(function):
         if "required_variables" not in kwargs:
             kwargs["required_variables"] = _get_requirements_from_function(
                 function
@@ -391,7 +385,7 @@ def register(*, name: str, cls=Indicator, **kwargs) -> IndicatorEquation:
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
-    return decorator  # mypy: ignore
+    return decorator
 
 
 @register(
@@ -1177,7 +1171,7 @@ def _area_water_scarcity(data):
         is_main=False,
     ),
 )
-def _pop_water_scarcity(data):
+def _population_water_scarcity(data):
     return data["Water Scarcity|Population"].copy()
 
 
@@ -1564,7 +1558,7 @@ def _compute_ch4_n2o_afolu(data):
 
 
 def get_requirements_intersection(
-    name: str, indicators: MutableMapping = None
+    name: str, indicators: MutableMapping | None = None
 ) -> dict[str, tuple]:
     """Obtain the intersection in the requirements set
     between an indicator named `name` and the remaining
@@ -1608,7 +1602,7 @@ def count_necessary_figures(indicators: dict) -> int:
     return count
 
 
-def plot_all(sdg_data: SdgData, fig_file_name: str = None):
+def plot_all(sdg_data: SdgData, fig_file_name: str | None = None):
     """Plot all indicators in a given container.
 
     Parameters

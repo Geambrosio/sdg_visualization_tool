@@ -15,7 +15,13 @@ from loguru import logger
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
 from matplotlib.pyplot import subplots
-from pydantic import BaseModel, ConfigDict, Field, computed_field, validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+)
 from xarray import DataArray
 
 from sdg_tool.data import SdgData
@@ -71,16 +77,14 @@ class SdgParameters(BaseModel):
     target_list: List[SdgTargetABC] = Field(default_factory=list)
 
     @computed_field
-    @property
     def goal_target(self) -> str:
-        splitted = self.number.split(".")
-        return ".".join(splitted[:-1])
+        split = self.number.split(".")
+        return ".".join(split[:-1])
 
     @computed_field
-    @property
     def sdg(self) -> str:
-        splitted = self.number.split(".")
-        return splitted[0]
+        split = self.number.split(".")
+        return split[0]
 
     def __str__(self) -> str:
         """Return the string representation of this object."""
@@ -129,7 +133,7 @@ class Indicator(BaseModel):
     definition: str | None = None
     weight: str | None = None
 
-    @validator("sdg_parameters", pre=True)
+    @field_validator("sdg_parameters")
     def _validate_sdg_parameters(cls, value):
         if not isinstance(value, list):
             value = [value]
@@ -235,7 +239,7 @@ class Indicator(BaseModel):
 
 
 # The default indicators provided by this package are stored here
-default_indicators = {}
+default_indicators: dict[str, Indicator] = {}
 
 
 def dump_indicators_to_json(path: Path):
@@ -399,7 +403,7 @@ def register(*, name: str, cls=Indicator, **kwargs):
         is_indicator=True, number="2.c.1", is_main=False
     ),
 )
-def _compute_food_price(data):
+def _compute_food_price_index(data):
     return data[
         "Price|Agriculture|Non-Energy Crops and Livestock|Index"
     ].copy()
@@ -414,7 +418,7 @@ def _compute_food_price(data):
         is_indicator=True, number="2.c.1", is_main=False
     ),
 )
-def _compute_livestock_price(data):
+def _compute_livestock_price_index(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
 
 
@@ -427,7 +431,7 @@ def _compute_livestock_price(data):
         is_indicator=True, number="2.c.1", is_main=False
     ),
 )
-def _compute_non_energy_price(data):
+def _compute_non_energy_crop_price_index(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
 
 
@@ -1086,7 +1090,7 @@ def _share_of_pop_solid_fuels(data):
         ],
     ),
 )
-def _share_of_food_waste(data):
+def _share_of_food_waste_share(data):
     return data["Food Waste|Per capita"] / data["Food Demand"]
 
 
@@ -1115,7 +1119,7 @@ def _share_of_food_waste(data):
         )
     ],
 )
-def _food_waste_pc(data):
+def _share_of_food_waste_per_capita(data):
     return data["Food Waste|Per capita"].copy()
 
 
@@ -1591,7 +1595,7 @@ def get_requirements_intersection(
         )
         if intersection:
             result[key] = intersection
-    return result
+    return result  # type: ignore
 
 
 def count_necessary_figures(indicators: dict) -> int:

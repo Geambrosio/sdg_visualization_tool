@@ -19,7 +19,8 @@ def main():
     print(f"Output file: {indicators_file_path}")
 
     dataset = sdg.SdgData(
-        data=xr.open_dataset(input_file_path).compute(), indicators=default_indicators
+        data=xr.open_dataset(input_file_path).compute(),
+        indicators=default_indicators,
     )
     include_indicator_header = True
     include_target_header = True
@@ -42,9 +43,14 @@ def main():
                 .reset_index()
             )
             df.insert(loc=4, column="Unit", value=da.attrs["unit"])
-            df.to_csv(indicators_file, index=False, header=include_indicator_header)
+            df.to_csv(
+                indicators_file, index=False, header=include_indicator_header
+            )
             #
-            if indicator.sdg_parameters and indicator.sdg_parameters[0].target_list:
+            if (
+                indicator.sdg_parameters
+                and indicator.sdg_parameters[0].target_list
+            ):
                 target = indicator.sdg_parameters[0].target_list[0]
                 value = target.calc_target(da.sel(Region="World"))
                 df = (
@@ -55,7 +61,9 @@ def main():
                     .reset_index()
                 )
                 df.insert(loc=5, column="Unit", value=da.attrs["unit"])
-                df.to_csv(targets_file, index=False, header=include_target_header)
+                df.to_csv(
+                    targets_file, index=False, header=include_target_header
+                )
                 include_target_header = False
             #
             include_indicator_header = False

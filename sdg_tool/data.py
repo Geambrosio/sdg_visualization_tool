@@ -92,7 +92,7 @@ class SdgData(MutableMapping):
             yield from pattern_filter(self.keys(), pattern)
 
     def report_missing(self):
-        """Report missing data in the dataset"""
+        """Report missing data in the dataset."""
         for indicator in self.indicators.values():
             missing = indicator.missing_variables(self.data)
             if missing:

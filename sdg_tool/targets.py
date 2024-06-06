@@ -33,9 +33,7 @@ class TargetReference(str, Enum):
 
 @dataclass
 class SdgAbsoluteTarget(SdgTargetABC):
-    """
-    A dataclass that describes the SDG targets on absolute values
-    """
+    """A dataclass that describes the SDG targets on absolute values."""
 
     target_year: int
     target_goal: float

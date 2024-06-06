@@ -92,7 +92,7 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
 
     def guess_can_open(self, filename_or_obj):
         """Call internally by xarray to check if this engine can be used
-        to load a file when engine is not provided as argument
+        to load a file when engine is not provided as argument.
         """
         try:
             _, ext = splitext(filename_or_obj)

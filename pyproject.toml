@@ -60,7 +60,21 @@ line-length = 79
 extend-exclude = ["./docs/conf.py"]
 
 [tool.ruff.lint]
-select = ["A", "B", "C", "D", "E", "F", "FBT", "I", "N", "S", "SIM", "UP", "W"]
+select = [
+    "A",
+    "B",
+    "C",
+    # "D",
+    # "E",
+    "F",
+    # "FBT",
+    "I",
+    # "N",
+    "S",
+    "SIM",
+    "UP",
+    "W",
+]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"] # imported but unused

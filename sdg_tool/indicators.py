@@ -9,7 +9,7 @@ import re
 from enum import Enum
 from functools import wraps
 from pathlib import Path
-from typing import Any, Callable, Dict, List, MutableMapping, Optional, Set
+from typing import Any, Callable, List, MutableMapping
 
 from loguru import logger
 from matplotlib.backends.backend_pdf import PdfPages
@@ -130,10 +130,10 @@ class Indicator(BaseModel):
     name: str
     unit: str
     required_variables: set
-    sdg_parameters: List[SdgParameters]
+    sdg_parameters: list[SdgParameters]
     equation: IndicatorEquation = Field(repr=False, exclude=True)
     definition: str | None = None
-    weight: Optional[str] = None
+    weight: str | None = None
 
     @validator("sdg_parameters", pre=True)
     def _validate_sdg_parameters(cls, value):
@@ -162,7 +162,7 @@ class Indicator(BaseModel):
 
     def requirements_are_met(self, data: SdgData) -> bool:
         """Check if the required variables are available
-        in the provided data
+        in the provided data.
 
         Parameters
         ----------
@@ -176,7 +176,7 @@ class Indicator(BaseModel):
         """
         return bool(self.missing_variables(data))
 
-    def missing_variables(self, data: SdgData) -> Set[str]:
+    def missing_variables(self, data: SdgData) -> set[str]:
         return {r for r in self.required_variables if r not in data}
 
     def plot(self, data: SdgData) -> None:
@@ -261,7 +261,7 @@ def dump_indicators_to_json(path: Path):
         json.dump(result, f, indent=4)
 
 
-def _get_requirements_from_function(function: IndicatorEquation) -> Set[str]:
+def _get_requirements_from_function(function: IndicatorEquation) -> set[str]:
     """Get the set of variables required to compute a given function.
 
     It uses regular expressions to get the variables' names from the function's
@@ -974,7 +974,7 @@ def _compute_net_ghg_emissions_pc_(data):
         is_main=False,
     ),
 )
-def _compute_energy_demand_(data):
+def _compute_energy_demand(data):
     return data["Final Energy"].copy()
 
 
@@ -1565,7 +1565,7 @@ def _compute_ch4_n2o_afolu(data):
 
 def get_requirements_intersection(
     name: str, indicators: MutableMapping = None
-) -> Dict[str, tuple]:
+) -> dict[str, tuple]:
     """Obtain the intersection in the requirements set
     between an indicator named `name` and the remaining
     ones in `indicators`.
@@ -1603,13 +1603,13 @@ def get_requirements_intersection(
 def count_necessary_figures(indicators: dict) -> int:
     count = 0
     for indicator in indicators.values():
-        for sdg_param in indicator.sdg_parameters:
+        for _ in indicator.sdg_parameters:
             count += 1
     return count
 
 
 def plot_all(sdg_data: SdgData, fig_file_name: str = None):
-    """Plot all indicators in a given container
+    """Plot all indicators in a given container.
 
     Parameters
     ----------

@@ -39,9 +39,7 @@ TARGET_COLORS = itertools.cycle("gainsboro darkgrey".split())
 
 class IndicatorType(Enum):
     EXO = "Exogenous scenario assumption"
-    PART_ENDO = (
-        "Endogenous under direct effect of exogenous scenarios assumption"
-    )
+    PART_ENDO = "Endogenous under direct effect of exogenous scenarios assumption"
     FULL_ENDO = "Endogenous model result"
     NOT_DESCRIBED = "Please, define IndicatorType (endogenous or exogenous)!"
 
@@ -319,9 +317,7 @@ def _get_requirements_from_function(function: IndicatorEquation) -> set[str]:
         flags=re.VERBOSE,
     )
 
-    required_variables = get_var_names.findall(
-        clean_comments(get_source(function))
-    )
+    required_variables = get_var_names.findall(clean_comments(get_source(function)))
 
     if not required_variables:
         raise ValueError(
@@ -383,9 +379,7 @@ def register(*, name: str, cls=Indicator, **kwargs):
     @wraps
     def decorator(function):
         if "required_variables" not in kwargs:
-            kwargs["required_variables"] = _get_requirements_from_function(
-                function
-            )
+            kwargs["required_variables"] = _get_requirements_from_function(function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
         return function
 
@@ -396,17 +390,11 @@ def register(*, name: str, cls=Indicator, **kwargs):
     name="Food Price Index",
     definition="Food Price index for non-energy crops and livestock",
     unit="index (2020 = 1)",
-    required_variables={
-        "Price|Agriculture|Non-Energy Crops and Livestock|Index"
-    },
-    sdg_parameters=SdgParameters(
-        is_indicator=True, number="2.c.1", is_main=False
-    ),
+    required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_food_price_index(data):
-    return data[
-        "Price|Agriculture|Non-Energy Crops and Livestock|Index"
-    ].copy()
+    return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
 
 
 @register(
@@ -414,9 +402,7 @@ def _compute_food_price_index(data):
     definition="Weighted average price index of livestock",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Livestock|Index"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True, number="2.c.1", is_main=False
-    ),
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_livestock_price_index(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
@@ -427,9 +413,7 @@ def _compute_livestock_price_index(data):
     definition="Weighted average price index of Non-Energy Crops",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True, number="2.c.1", is_main=False
-    ),
+    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
 )
 def _compute_non_energy_crop_price_index(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
@@ -448,9 +432,7 @@ def _compute_non_energy_crop_price_index(data):
         number="15.1.1",
         is_main=False,
         target_list=[
-            SdgRelativeTarget(
-                2015, 2030, 1.0, False, source=TargetReference.VV_2022
-            ),
+            SdgRelativeTarget(2015, 2030, 1.0, False, source=TargetReference.VV_2022),
         ],
     ),
 )
@@ -489,9 +471,7 @@ def _compute_forestland(data):
     required_variables={
         "Agricultural Production|Non-Energy",
     },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False
-    ),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -502,9 +482,7 @@ def _compute_non_energy_agricultural_production(data):
     definition="Food and feed agricultural production per capita",
     unit="million t DM/yr/pc",
     required_variables={"Agricultural Production|Non-Energy", "Population"},
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False
-    ),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_non_energy_agricultural_production_pc(data):
     return data["Agricultural Production|Non-Energy"] / data["Population"]
@@ -522,9 +500,7 @@ def _compute_non_energy_agricultural_production_pc(data):
         number="2",
         is_main=False,
         target_list=[
-            SdgAbsolutePlanetaryTarget(
-                13.0, source=TargetReference.WILLETT_2019
-            ),
+            SdgAbsolutePlanetaryTarget(13.0, source=TargetReference.WILLETT_2019),
         ],
     ),
 )
@@ -541,9 +517,7 @@ def _compute_agricultural_area(data):
         "Land Cover|Cropland",
         "Land Cover",
     },
-    sdg_parameters=SdgParameters(
-        is_indicator=False, number="2", is_main=False
-    ),
+    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area_share(data):
     return (data["Land Cover|Pasture"] + data["Land Cover|Cropland"]) / data[
@@ -565,12 +539,8 @@ def _compute_agricultural_area_share(data):
             is_main=False,
             is_planetary_boundary=True,
             target_list=[
-                SdgAbsolutePlanetaryTarget(
-                    62.0, source=TargetReference.VV_SUBMITTED
-                ),
-                SdgAbsolutePlanetaryTarget(
-                    82.0, source=TargetReference.VV_SUBMITTED
-                ),
+                SdgAbsolutePlanetaryTarget(62.0, source=TargetReference.VV_SUBMITTED),
+                SdgAbsolutePlanetaryTarget(82.0, source=TargetReference.VV_SUBMITTED),
             ],
         ),
     ],
@@ -618,15 +588,9 @@ def _compute_global_mean_temperature_increase(data):
         is_main=False,
         is_planetary_boundary=True,
         target_list=[
-            SdgAbsolutePlanetaryTarget(
-                2500.0, source=TargetReference.WILLETT_2019
-            ),
-            SdgAbsolutePlanetaryTarget(
-                4000.0, source=TargetReference.VV_SUBMITTED
-            ),
-            SdgAbsolutePlanetaryTarget(
-                6000.0, source=TargetReference.VV_SUBMITTED
-            ),
+            SdgAbsolutePlanetaryTarget(2500.0, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(4000.0, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(6000.0, source=TargetReference.VV_SUBMITTED),
         ],
     ),
 )
@@ -647,9 +611,7 @@ def _compute_water_withdrawal(data):
         is_main=False,
         is_planetary_boundary=True,
         target_list=[
-            SdgAbsolutePlanetaryTarget(
-                2800.0, source=TargetReference.SOERGEL_2021
-            ),
+            SdgAbsolutePlanetaryTarget(2800.0, source=TargetReference.SOERGEL_2021),
         ],
     ),
 )
@@ -1112,9 +1074,7 @@ def _share_of_food_waste_share(data):
                     source=TargetReference.UN_2024,
                     is_main_target=True,
                 ),
-                SdgAbsoluteTarget(
-                    2030, 450.0, source=TargetReference.SOERGEL_2021
-                ),
+                SdgAbsoluteTarget(2030, 450.0, source=TargetReference.SOERGEL_2021),
             ],
         )
     ],
@@ -1133,12 +1093,8 @@ def _share_of_food_waste_per_capita(data):
         number="13",
         is_main=False,
         target_list=[
-            SdgAbsolutePlanetaryTarget(
-                1.9, source=TargetReference.VV_SUBMITTED
-            ),
-            SdgAbsolutePlanetaryTarget(
-                2.6, source=TargetReference.VV_SUBMITTED
-            ),
+            SdgAbsolutePlanetaryTarget(1.9, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(2.6, source=TargetReference.VV_SUBMITTED),
         ],
     ),
 )
@@ -1259,10 +1215,7 @@ def _child_mortality(data):
     ),
 )
 def _co2_industry_emiss_intensity(data):
-    return (
-        data["Emissions|CO2|Industry and Industrial Processes"]
-        / data["GDP|PPP"]
-    )
+    return data["Emissions|CO2|Industry and Industrial Processes"] / data["GDP|PPP"]
 
 
 @register(
@@ -1276,12 +1229,8 @@ def _co2_industry_emiss_intensity(data):
         is_main=False,
         is_planetary_boundary=True,
         target_list=[
-            SdgRelativePlanetaryTarget(
-                2015, 1, source=TargetReference.UN_2024
-            ),
-            SdgAbsolutePlanetaryTarget(
-                0.8, source=TargetReference.SOERGEL_2021
-            ),
+            SdgRelativePlanetaryTarget(2015, 1, source=TargetReference.UN_2024),
+            SdgAbsolutePlanetaryTarget(0.8, source=TargetReference.SOERGEL_2021),
         ],
     ),
 )
@@ -1300,9 +1249,7 @@ def _bii(data):
         is_main=True,
         is_planetary_boundary=True,
         target_list=[
-            SdgRelativePlanetaryTarget(
-                2015, 1, source=TargetReference.UN_2024
-            ),
+            SdgRelativePlanetaryTarget(2015, 1, source=TargetReference.UN_2024),
             SdgAbsolutePlanetaryTarget(
                 0.55, TargetReference.VV_SUBMITTED, is_main_target=True
             ),
@@ -1331,8 +1278,7 @@ def _msa(data):
 )
 def _natural_land(data):
     return (
-        data["Land Cover|Forest|Natural Forest"]
-        + data["Land Cover|Other Natural Land"]
+        data["Land Cover|Forest|Natural Forest"] + data["Land Cover|Other Natural Land"]
     ) / data["Land Cover"]
 
 
@@ -1469,9 +1415,7 @@ def _phosphorus(data):
             number="6",
             is_main=False,
             target_list=[
-                SdgRelativeTarget(
-                    2030, 2030, 1.0, source=TargetReference.VV_2022
-                ),
+                SdgRelativeTarget(2030, 2030, 1.0, source=TargetReference.VV_2022),
             ],
         ),
     ],
@@ -1520,9 +1464,7 @@ def _share_industry_gdp_pc(data):
                     source=TargetReference.SOERGEL_2021,
                     is_main_target=True,
                 ),
-                SdgAbsoluteTarget(
-                    2030, 0.70, source=TargetReference.SOERGEL_2021
-                ),
+                SdgAbsoluteTarget(2030, 0.70, source=TargetReference.SOERGEL_2021),
             ],
         ),
     ],
@@ -1545,12 +1487,8 @@ def _share_electricity_hydrogen_industry(data):
         is_main=False,
         is_planetary_boundary=True,
         target_list=[
-            SdgAbsolutePlanetaryTarget(
-                4.7, source=TargetReference.WILLETT_2019
-            ),
-            SdgAbsolutePlanetaryTarget(
-                5.4, source=TargetReference.WILLETT_2019
-            ),
+            SdgAbsolutePlanetaryTarget(4.7, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(5.4, source=TargetReference.WILLETT_2019),
         ],
     ),
 )
@@ -1590,9 +1528,7 @@ def get_requirements_intersection(
     for key, indicator in indicators.items():
         if key == name:
             continue
-        intersection = required_variables.intersection(
-            indicator.required_variables
-        )
+        intersection = required_variables.intersection(indicator.required_variables)
         if intersection:
             result[key] = intersection
     return result  # type: ignore

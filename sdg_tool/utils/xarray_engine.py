@@ -31,9 +31,7 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
 
     """
 
-    def open_dataset(
-        self, filename_or_obj, *, drop_variables=None, read_function=None
-    ):
+    def open_dataset(self, filename_or_obj, *, drop_variables=None, read_function=None):
         filename_or_obj = _normalize_path(filename_or_obj)
         if read_function is None:
             read_function = partial(read_excel, sheet_name="data")

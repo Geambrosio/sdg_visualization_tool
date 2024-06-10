@@ -22,6 +22,7 @@ classifiers = [
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
 ]
 dynamic = ["version"]
 dependencies = [
@@ -32,8 +33,8 @@ dependencies = [
     "numpy==1.22.3",
     "openpyxl==3.0.9",
     "pandas==1.4.2",
-    "Pint==0.19.2",
     "pint-xarray==0.2.1",
+    "Pint==0.19.2",
     "pydantic>=2.4.0",
     "scipy==1.8.0",
     "tqdm==4.64.0",
@@ -55,9 +56,16 @@ sdg = "sdg_tool.main:main"
 minversion = "8.0"
 addopts = []
 
-[tool.ruff]
-line-length = 79
-extend-exclude = ["./docs/conf.py"]
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["sdg_tool", "tests"]
+omit = ["sdg_tool/_version.py"]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+exclude_lines = ["no cov", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]
 
 [tool.ruff.lint]
 select = [
@@ -87,10 +95,8 @@ convention = "numpy"
 [tool.mypy]
 pretty = true
 ignore_missing_imports = true
-exclude = ["docs/conf.py"]
 
 [tool.codespell]
-skip = "./docs/conf.py"
 ignore-words-list = [
     "Acces", # There is a typo in the base dataset, so we need to ignore this word
 ]

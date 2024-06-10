@@ -95,8 +95,7 @@ class SdgRelativeTarget(SdgTargetABC):
             .where(indicator.Time >= self.target_year, np.nan)
             .where(
                 indicator.Time < self.target_year,
-                indicator.sel(Time=self.base_year, drop=True)
-                * self.target_goal,
+                indicator.sel(Time=self.base_year, drop=True) * self.target_goal,
             )
         )
 

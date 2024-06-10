@@ -26,19 +26,20 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "dask==2022.5.0",
-    "iam-units==2021.11.12",
-    "loguru==0.5.3",
-    "matplotlib==3.5.2",
-    "numpy==1.22.3",
-    "openpyxl==3.0.9",
-    "pandas==1.4.2",
-    "pint-xarray==0.2.1",
-    "Pint==0.19.2",
+    "dask>=2022.5.0",
+    "eval_type_backport>=0.2.0; python_version < '3.10'",
+    "iam-units>=2021.11.12",
+    "loguru>=0.5.3",
+    "matplotlib>=3.5.2",
+    "numpy>=1.22.3",
+    "openpyxl>=3.0.9",
+    "pandas>=1.1.0",
+    "pint-xarray>=0.2.1",
+    "Pint>=0.19.2",
     "pydantic>=2.4.0",
-    "scipy==1.8.0",
-    "tqdm==4.64.0",
-    "xarray==2022.3.0",
+    "scipy>=1.8.0",
+    "tqdm>=4.64.0",
+    "xarray>=2022.3.0",
 ]
 
 [project.urls]

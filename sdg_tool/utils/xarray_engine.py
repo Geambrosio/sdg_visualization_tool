@@ -1,9 +1,25 @@
+from __future__ import annotations
+
 from functools import partial
 from os.path import splitext
 
-from pandas import read_excel
+from pandas import DataFrame, read_excel
 from xarray.backends import BackendEntrypoint
 from xarray.backends.common import _normalize_path
+
+
+def get_units(df: DataFrame) -> dict[str, str]:
+    if "Variable" in df.columns and "Unit" in df.columns:
+        variable_unit_dict = {}
+        for variable, group in df.groupby("Variable"):
+            unique_units = group["Unit"].unique()
+            if len(unique_units) == 1:
+                variable_unit_dict[variable] = unique_units[0]
+            else:
+                raise ValueError(f"Variable {variable} has more than one unit.")
+        return variable_unit_dict
+
+    raise ValueError("Columns 'Variable' and/or 'Unit' do not exist in the dataframe.")
 
 
 class ReportingToolsBackendEntrypoint(BackendEntrypoint):
@@ -36,9 +52,12 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
         if read_function is None:
             read_function = partial(read_excel, sheet_name="data")
         df = read_function(filename_or_obj)
+        units_mapping = get_units(df)
 
         if "SDG" in df.columns:
             del df["SDG"]
+        if "Unit" in df.columns:
+            del df["Unit"]
 
         df.columns = df.columns.astype(str)
 
@@ -66,7 +85,7 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
                 units = details["Unit"][key]
                 definition = details["Definition"][key]
             except Exception:
-                units = self._get_unit(df, key)
+                units = units_mapping.get(key, None)
                 definition = None
             da.attrs["units"] = units
             da.attrs["definition"] = definition
@@ -74,16 +93,6 @@ class ReportingToolsBackendEntrypoint(BackendEntrypoint):
         ds = ds.assign_coords(Time=ds.Time.astype(int))
 
         return ds
-
-    def _get_unit(self, df, var_name):
-        units = df["Unit"][df["Variable"] == var_name].unique()
-
-        if len(units) != 1:
-            raise ValueError(f"There is more than one unit for {var_name}")
-
-        # object units is expected to be a list of one element,
-        # so we select the first item in the list
-        return units[0]
 
     def guess_can_open(self, filename_or_obj):
         """Call internally by xarray to check if this engine can be used

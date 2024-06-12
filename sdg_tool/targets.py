@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from enum import Enum
 
 import numpy as np
 import xarray as xr
@@ -11,8 +12,7 @@ class SdgTargetABC(ABC):
         pass
 
 
-@dataclass
-class TargetReference(SdgTargetABC):
+class TargetReference(str, Enum):
     WILLETT_2019 = "Willett et al. 2019. https://doi.org/10.1016/S0140-6736(18)31788-4"
     UN_2015 = "United Nations 2015. https://unfccc.int/files/essential_background/convention/application/pdf/english_paris_agreement.pdf"
     VV_2022 = "van Vuuren et al. 2022. https://doi.org/10.1016/j.oneear.2022.01.003"
@@ -20,6 +20,9 @@ class TargetReference(SdgTargetABC):
     VV_SUBMITTED = "van Vuuren et al. (submitted) - Planetary Boundaries"
     SOERGEL_2021 = "Soergel et al. 2021. https://doi.org/10.1038/s41558-021-01098-3"
     NOT_DESCRIBED = "Please, define TargetReference!"
+
+    def __str__(self) -> str:
+        return self.value
 
 
 @dataclass
@@ -45,7 +48,7 @@ class SdgAbsoluteTarget(SdgTargetABC):
         return result
 
     def __str__(self):
-        return "Target source: {}".format(self.source)
+        return "Reference: {}".format(self.source)
 
 
 @dataclass
@@ -91,4 +94,40 @@ class SdgRelativeTarget(SdgTargetABC):
         return result
 
     def __str__(self):
-        return "Target source: {}".format(self.source)
+        return "Reference: {}".format(self.source)
+
+
+@dataclass
+class SdgAbsolutePlanetaryTarget(SdgTargetABC):
+    """
+    A dataclass that describes the SDG targets on absolute values
+    """
+    target_goal: float
+    is_max_value: bool = True
+    source: TargetReference = TargetReference.NOT_DESCRIBED
+
+    def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
+        result = xr.zeros_like(indicator) + self.target_goal
+        return result
+
+    def __str__(self):
+        return "Reference: {}".format(self.source)
+
+
+@dataclass
+class SdgRelativePlanetaryTarget(SdgTargetABC):
+    """
+    A dataclass that describes the SDG targets on absolute values
+    """
+    base_year: int
+    target_goal: float
+    is_max_value: bool = True
+    source: TargetReference = TargetReference.NOT_DESCRIBED
+
+    def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
+        result = xr.zeros_like(
+            indicator) + (indicator.sel(Time=self.base_year, drop=True) * self.target_goal)
+        return result
+
+    def __str__(self):
+        return "Reference: {}".format(self.source)

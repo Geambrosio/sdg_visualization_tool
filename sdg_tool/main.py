@@ -55,7 +55,7 @@ def main():
                     .to_dataframe()
                     .reset_index()
                 )
-                df.insert(loc=5, column="Unit", value=da.attrs["unit"])
+                df.insert(loc=4, column="Unit", value=da.attrs["unit"])
                 df.to_csv(targets_file, index=False, header=include_target_header)
                 include_target_header = False
             #

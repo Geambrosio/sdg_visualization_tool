@@ -131,7 +131,7 @@ class Indicator(BaseModel):
     definition: str | None = None
     weight: str | None = None
 
-    @field_validator("sdg_parameters")
+    @field_validator("sdg_parameters", mode="before")
     def _validate_sdg_parameters(cls, value):
         if not isinstance(value, list):
             value = [value]
@@ -376,14 +376,18 @@ def register(*, name: str, cls=Indicator, **kwargs):
     ... )
     """
 
-    @wraps
-    def decorator(function):
+    def actual_decorator(function):
         if "required_variables" not in kwargs:
             kwargs["required_variables"] = _get_requirements_from_function(function)
         default_indicators[name] = cls(name=name, equation=function, **kwargs)
-        return function
 
-    return decorator
+        @wraps(function)
+        def wrapper(*args, **kwargs):
+            return function(*args, **kwargs)
+
+        return wrapper
+
+    return actual_decorator
 
 
 @register(

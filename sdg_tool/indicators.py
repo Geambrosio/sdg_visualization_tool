@@ -460,6 +460,30 @@ def _compute_share_of_forestland(data):
 
 
 @register(
+    name="Forestland",
+    definition="Total forest area",
+    unit="million ha",
+    required_variables={
+        "Land Cover|Forest"
+    },
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="15",
+        is_main=False,
+        is_planetary_boundary=True,
+        target_list=[
+            SdgAbsolutePlanetaryTarget(
+                4500.0, is_max_value=False, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(
+                3300.0, is_max_value=False, source=TargetReference.VV_SUBMITTED),
+        ],
+    ),
+)
+def _compute_forestland(data):
+    return data["Land Cover|Forest"].copy()
+
+
+@register(
     name="Non-Energy Agricultural Production",
     definition="Food and feed agricultural production",
     unit="million t DM/yr",
@@ -504,7 +528,8 @@ def _compute_non_energy_agricultural_production_pc(data):
         number="2",
         is_main=False,
         target_list=[
-            SdgAbsoluteTarget(2005, 13.0, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(
+                13.0, source=TargetReference.WILLETT_2019),
         ],
     ),
 )
@@ -547,7 +572,9 @@ def _compute_agricultural_area_share(data):
             is_planetary_boundary=True,
             target_list=[
                 SdgAbsolutePlanetaryTarget(
-                    90.0, source=TargetReference.WILLETT_2019),
+                    62.0, source=TargetReference.VV_SUBMITTED),
+                SdgAbsolutePlanetaryTarget(
+                    82.0, source=TargetReference.VV_SUBMITTED),
             ],
         ),
     ],
@@ -571,7 +598,9 @@ def _compute_nitrogen_use(data):
             is_planetary_boundary=True,
             target_list=[
                 SdgAbsolutePlanetaryTarget(
-                    1.5, source=TargetReference.UN_2015),
+                    1.5, source=TargetReference.UN_2015, is_main_target=True),
+                SdgAbsolutePlanetaryTarget(
+                    2, source=TargetReference.UN_2015),
             ],
         ),
     ],
@@ -595,11 +624,37 @@ def _compute_global_mean_temperature_increase(data):
         target_list=[
             SdgAbsolutePlanetaryTarget(
                 2500.0, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(
+                4000.0, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(
+                6000.0, source=TargetReference.VV_SUBMITTED),
         ],
     ),
 )
 def _compute_water_withdrawal(data):
     return data["Water Withdrawal"].copy()
+
+
+@register(  # It is a Planetary boundary
+    name="Agricultural water use",
+    definition="Water Withdrawal for irrigation",
+    unit="km3/yr",
+    required_variables={
+        "Water Withdrawal|Irrigation",
+    },
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="6",
+        is_main=False,
+        is_planetary_boundary=True,
+        target_list=[
+            SdgAbsolutePlanetaryTarget(
+                2800.0, source=TargetReference.SOERGEL_2021),
+        ],
+    ),
+)
+def _compute_agricultural_water(data):
+    return data["Water Withdrawal|Irrigation"].copy()
 
 
 @register(
@@ -873,7 +928,7 @@ def _compute_energy_demand_public_transport_pc_(data):
 
 
 @register(
-    name="Net GHG emissions",
+    name="GHG emissions",
     definition="GHG emissions and sink",
     unit="Mt CO2-equiv/yr",
     required_variables={
@@ -883,6 +938,10 @@ def _compute_energy_demand_public_transport_pc_(data):
         is_indicator=False,
         number="13",
         is_main=False,
+        target_list=[
+            SdgAbsoluteTarget(2030, 3100, source=TargetReference.SOERGEL_2021),
+            SdgAbsoluteTarget(2030, 1000, source=TargetReference.SOERGEL_2021),
+        ],
     ),
 )
 def _compute_net_ghg_emissions_(data):
@@ -948,7 +1007,8 @@ def _compute_energy_demand_pc(data):
             number="6.2.1",
             is_main=True,
             target_list=[
-                SdgAbsoluteTarget(2030, 1.0, source=TargetReference.VV_2022),
+                SdgAbsoluteTarget(
+                    2030, 1.0, source=TargetReference.VV_2022, is_main_target=True),
             ],
         ),
     ],
@@ -967,7 +1027,8 @@ def _share_of_pop_sanitation_access(data):
         number="7.1.1",
         is_main=True,
         target_list=[
-            SdgAbsoluteTarget(2030, 1.0, source=TargetReference.VV_2022),
+            SdgAbsoluteTarget(
+                2030, 1.0, source=TargetReference.VV_2022, is_main_target=True),
         ],
     ),
 )
@@ -1042,8 +1103,12 @@ def _share_of_food_waste(data):
         is_indicator=True,
         number="12.3.1",
         is_main=True,
-        target_list=[SdgRelativeTarget(
-            2015, 2030, 0.5, source=TargetReference.UN_2024)]
+        target_list=[
+            SdgRelativeTarget(
+                2015, 2030, 0.5, source=TargetReference.UN_2024, is_main_target=True),
+            SdgAbsoluteTarget(
+                2030, 450.0, source=TargetReference.SOERGEL_2021),
+        ]
     )],
 )
 def _food_waste_pc(data):
@@ -1060,8 +1125,10 @@ def _food_waste_pc(data):
         number="13",
         is_main=False,
         target_list=[
-            # Check source for this target
-            SdgAbsoluteTarget(2100, 1.9, source=TargetReference.NOT_DESCRIBED)
+            SdgAbsolutePlanetaryTarget(
+                1.9, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(
+                2.6, source=TargetReference.VV_SUBMITTED)
         ],
     ),
 )
@@ -1079,7 +1146,7 @@ def _radiative_forcing(data):
         number="6.4.2",
         is_main=False,
         target_list=[
-            SdgRelativeTarget(TargetReference.VV_2022, 2015, 2030, 1.0),
+            SdgRelativeTarget(2015, 2030, 1.0, source=TargetReference.VV_2022),
         ],
     ),
 )
@@ -1095,7 +1162,7 @@ def _area_water_scarcity(data):
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="6.4.2",
-        is_main=True,
+        is_main=False,
     ),
 )
 def _pop_water_scarcity(data):
@@ -1112,7 +1179,8 @@ def _pop_water_scarcity(data):
         number="2.1",
         is_main=True,
         target_list=[
-            SdgAbsoluteTarget(2030, 0.0, source=TargetReference.VV_2022),
+            SdgAbsoluteTarget(
+                2030, 0.0, source=TargetReference.VV_2022, is_main_target=True),
         ],
     ),
 )
@@ -1132,10 +1200,32 @@ def _population_risk_hunger(data):
         is_indicator=False,
         number="10",
         is_main=True,
+        target_list=[
+            SdgRelativeTarget(
+                2015, 2030, 1.0, source=TargetReference.VV_2022, is_main_target=True),
+        ],
     ),
 )
 def _gini(data):
     return data["Inequality index|Gini"].copy()
+
+
+@register(
+    name="Child Mortality",
+    definition="Child mortality of under 5",
+    unit="million",
+    required_variables={"Population|Child Mortality"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="3.2.1",
+        is_main=True,
+        # target_list=[  ##Target is not in the same unit as IMAGE variable
+        #     SdgAbsoluteTarget(25, 2030, source = TargetReference.UN_2024, is_main_target = True),
+        # ],
+    ),
+)
+def _child_mortality(data):
+    return data["Population|Child Mortality"].copy()
 
 
 @register(
@@ -1170,6 +1260,8 @@ def _co2_industry_emiss_intensity(data):
         target_list=[
             SdgRelativePlanetaryTarget(
                 2015, 1, source=TargetReference.UN_2024),
+            SdgAbsolutePlanetaryTarget(
+                0.8, source=TargetReference.SOERGEL_2021),
         ],
     ),
 )
@@ -1190,7 +1282,9 @@ def _bii(data):
         target_list=[
             SdgRelativePlanetaryTarget(
                 2015, 1, source=TargetReference.UN_2024),
-            # SdgAbsoluteTarget("van Vuuren et al. (submitted)", 2030, 0.9),
+            SdgAbsolutePlanetaryTarget(
+                0.55, TargetReference.VV_SUBMITTED, is_main_target=True),
+            SdgAbsolutePlanetaryTarget(0.90, TargetReference.VV_SUBMITTED),
         ],
     ),
 )
@@ -1240,10 +1334,10 @@ def _consumption_pc(data):
         number="13",
         is_main=False,
         is_planetary_boundary=True,
-        target_list=[
-            SdgAbsolutePlanetaryTarget(
-                276, source=TargetReference.VV_SUBMITTED),
-        ],
+        # target_list=[
+        #     SdgAbsolutePlanetaryTarget(
+        #         276, source=TargetReference.VV_SUBMITTED),  #VV target is not expressed as W/m2
+        # ],
     ),
 )
 def _ozone(data):
@@ -1356,7 +1450,9 @@ def _share_industry_gdp_pc(data):
             is_main=True,
             target_list=[
                 SdgAbsoluteTarget(
-                    2030, 0.35, source=TargetReference.SOERGEL_2021),
+                    2030, 0.35, source=TargetReference.SOERGEL_2021, is_main_target=True),
+                SdgAbsoluteTarget(
+                    2030, 0.70, source=TargetReference.SOERGEL_2021),
             ]
         ),
     ],
@@ -1379,7 +1475,10 @@ def _share_electricity_hydrogen_industry(data):
         is_main=False,
         is_planetary_boundary=True,
         target_list=[
-            SdgAbsolutePlanetaryTarget(5, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(
+                4.7, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(
+                5.4, source=TargetReference.WILLETT_2019)
         ]
     ),
 )

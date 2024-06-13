@@ -17,7 +17,7 @@ def _mapping_unit_names(text):
 
 
 registry = iam_units.registry
-registry.load_definitions(str(Path(__file__).parent / "units.txt"))
+registry.load_definitions(str(Path(__file__).parent / "pint_units.txt"))
 registry.preprocessors.append(_mapping_unit_names)
 
 set_application_registry(registry)

@@ -1344,6 +1344,38 @@ def _ozone(data):
     return data["Forcing|Tropospheric Ozone"].copy()
 
 
+@register(
+    name="Water nitrogen concentration",
+    definition="Nitrogen concentration on wate",
+    unit="mg N/l",
+    required_variables={"Water Quality|Nitrogen Concentration"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="14",
+        is_main=False,
+        is_planetary_boundary=True,
+    ),
+)
+def _nitrogen(data):
+    return data["Water Quality|Nitrogen Concentration"].copy()
+
+
+@register(
+    name="Water phosphorus concentration",
+    definition="Phosphorus concentration on water",
+    unit="mg P/l",
+    required_variables={"Water Quality|Phosphorus Concentration"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="14",
+        is_main=False,
+        is_planetary_boundary=True,
+    ),
+)
+def _phosphorus(data):
+    return data["Water Quality|Phosphorus Concentration"].copy()
+
+
 # @register(  # data variables form IMAGE not ready
 #     name="People Below International Poverty Line (share)",
 #     definition="",

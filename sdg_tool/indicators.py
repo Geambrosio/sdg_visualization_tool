@@ -1028,7 +1028,7 @@ def _share_of_pop_electricity_access(data):
     name="Solid Fuels (share)",
     definition="Share of population relying on solid fuels",  # for cooking?
     unit="%",
-    required_variables={"Population|Relying on Solid Fuels", "Population"},
+    required_variables={"Population|Electricity Access", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="7.1",

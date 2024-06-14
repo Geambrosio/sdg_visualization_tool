@@ -9,7 +9,7 @@ import re
 from enum import Enum
 from functools import wraps
 from pathlib import Path
-from typing import Any, Callable, List, MutableMapping
+from typing import TYPE_CHECKING, Any, Callable, List, MutableMapping
 
 from loguru import logger
 from matplotlib.backends.backend_pdf import PdfPages
@@ -22,9 +22,8 @@ from pydantic import (
     computed_field,
     field_validator,
 )
-from xarray import DataArray
 
-from sdg_tool.data import SdgData
+import sdg_tool.utils.xarray_accessor  # noqa: F401
 from sdg_tool.targets import (
     SdgAbsolutePlanetaryTarget,
     SdgAbsoluteTarget,
@@ -33,6 +32,9 @@ from sdg_tool.targets import (
     SdgTargetABC,
     TargetReference,
 )
+
+if TYPE_CHECKING:
+    from xarray import DataArray, Dataset
 
 TARGET_COLORS = itertools.cycle("gainsboro darkgrey".split())
 
@@ -90,8 +92,7 @@ class SdgParameters(BaseModel):
 
 
 # A type alias for indicator's equations,
-# they are supposed to receive a mutable mapping (SdgData or
-# xarray.Dataset, for instance), then proceed with some
+# they are supposed to receive a xarray.Dataset, then proceed with some
 # calculation and return any object that can be attached
 # to the mutable mapping (array.DataArray, for instance)
 IndicatorEquation = Callable[[MutableMapping], Any]
@@ -137,12 +138,12 @@ class Indicator(BaseModel):
             value = [value]
         return value
 
-    def compute(self, data: SdgData) -> DataArray:
+    def compute(self, data: Dataset) -> DataArray:
         """Compute this it by calling its equation with the provided data.
 
         Parameters
         ----------
-        data : SdgData
+        data : Dataset
             Data to compute this indicator
 
         Returns
@@ -156,7 +157,7 @@ class Indicator(BaseModel):
         result.attrs["unit"] = self.unit
         return result
 
-    def requirements_are_met(self, data: SdgData) -> bool:
+    def requirements_are_met(self, data: Dataset) -> bool:
         """Check if the required variables are available
         in the provided data.
 
@@ -172,10 +173,10 @@ class Indicator(BaseModel):
         """
         return bool(self.missing_variables(data))
 
-    def missing_variables(self, data: SdgData) -> set[str]:
+    def missing_variables(self, data: Dataset) -> set[str]:
         return {r for r in self.required_variables if r not in data}
 
-    def plot(self, data: SdgData) -> None:
+    def plot(self, data: Dataset) -> None:
         """Plot this indicator (computing it if necessary)."""
         for sdg_param in self.sdg_parameters:
             fig, ax = subplots()
@@ -1546,12 +1547,12 @@ def count_necessary_figures(indicators: dict) -> int:
     return count
 
 
-def plot_all(sdg_data: SdgData, fig_file_name: str | None = None):
+def plot_all(sdg_data: Dataset, fig_file_name: str | None = None):
     """Plot all indicators in a given container.
 
     Parameters
     ----------
-    sdg_data : SdgData
+    sdg_data : Dataset
         Container of indicators
     """
     if fig_file_name is not None:

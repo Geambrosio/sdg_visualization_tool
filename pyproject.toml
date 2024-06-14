@@ -112,7 +112,13 @@ version-file = "sdg_tool/_version.py"
 [tool.hatch.envs.default]
 installer = "uv"
 description = "Base development environment"
-dependencies = ["coverage[toml]", "pre-commit", "pytest-cov", "pytest"]
+dependencies = [
+    "coverage[toml]",
+    "pre-commit",
+    "pytest-cov",
+    "pytest",
+    "jupyterlab",
+]
 
 [tool.hatch.envs.default.scripts]
 pre-commit-install = "pre-commit install {args}"

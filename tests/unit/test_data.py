@@ -5,7 +5,6 @@ import pandas as pd
 import pytest
 import xarray as xr
 
-import sdg_tool as sdg
 from sdg_tool.utils.xarray_engine import ReportingToolsBackendEntrypoint
 
 
@@ -23,7 +22,7 @@ def csv_fake_data():
     )
 
 
-def test_ReportingToolsBackendEntrypoint(csv_fake_data):
+def test_reporting_tools_backend_entrypoint(csv_fake_data):
     reader = ReportingToolsBackendEntrypoint()
     read_function = partial(pd.read_csv, skipinitialspace=True)
 
@@ -50,18 +49,3 @@ def test_ReportingToolsBackendEntrypoint(csv_fake_data):
     ds_desired["Var_1"].attrs["definition"] = None
 
     xr.testing.assert_identical(ds_actual, ds_desired)
-
-
-@pytest.fixture
-def mapped_fake_data():
-    return {
-        "Agricultural Demand": None,
-        "Agricultural Demand|Crops": None,
-        "Agricultural Demand|Crops|Energy": None,
-    }
-
-
-def test_SdgData(mapped_fake_data):
-    data = sdg.data.SdgData(data=mapped_fake_data)
-
-    assert len(data) == len(mapped_fake_data)

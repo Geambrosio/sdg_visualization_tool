@@ -51,7 +51,7 @@ class SdgDataArray:
     """An accessor with extra utilities for :obj:`xarray.DataArray`."""
 
     def __init__(self, data_array):
-        self._data_set = data_array
+        self._data_array = data_array
 
     def to_dataframe(self) -> pd.DataFrame:
         """Convert this DataArray to a pandas DataFrame.
@@ -61,7 +61,11 @@ class SdgDataArray:
         pd.DataFrame
             The converted DataFrame
         """
-        df = self._data_set.to_dataset(dim="Time").to_dataframe().reset_index()
-        unit_location = len(df.columns) - len(self._data_set.Time)
-        df.insert(loc=unit_location, column="Unit", value=self._data_set.attrs["unit"])
+        df = self._data_array.to_dataset(dim="Time").to_dataframe().reset_index()
+        unit_location = len(df.columns) - len(self._data_array.Time)
+        df.insert(
+            loc=unit_location,
+            column="Unit",
+            value=self._data_array.attrs.get("unit", ""),
+        )
         return df

@@ -13,18 +13,12 @@ class SdgTargetABC(ABC):
 
 
 class TargetReference(str, Enum):
-    WILLETT_2019 = (
-        "Willett et al. 2019. https://doi.org/10.1016/S0140-6736(18)31788-4"
-    )
+    WILLETT_2019 = "Willett et al. 2019. https://doi.org/10.1016/S0140-6736(18)31788-4"
     UN_2015 = "United Nations 2015. https://unfccc.int/files/essential_background/convention/application/pdf/english_paris_agreement.pdf"
-    VV_2022 = (
-        "van Vuuren et al. 2022. https://doi.org/10.1016/j.oneear.2022.01.003"
-    )
+    VV_2022 = "van Vuuren et al. 2022. https://doi.org/10.1016/j.oneear.2022.01.003"
     UN_2024 = "United Nations 2024. https://unstats.un.org/sdgs/indicators/Global-Indicator-Framework-after-2024-refinement-English.pdf"
     VV_SUBMITTED = "van Vuuren et al. (submitted) - Planetary Boundaries"
-    SOERGEL_2021 = (
-        "Soergel et al. 2021. https://doi.org/10.1038/s41558-021-01098-3"
-    )
+    SOERGEL_2021 = "Soergel et al. 2021. https://doi.org/10.1038/s41558-021-01098-3"
     NOT_DESCRIBED = "Please, define TargetReference!"
 
     def __str__(self) -> str:

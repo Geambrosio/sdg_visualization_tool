@@ -9,7 +9,7 @@ import re
 from enum import Enum
 from functools import wraps
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, List, MutableMapping
+from typing import TYPE_CHECKING, Any, Callable, MutableMapping
 
 from loguru import logger
 from matplotlib.backends.backend_pdf import PdfPages
@@ -74,7 +74,7 @@ class SdgParameters(BaseModel):
     is_main: bool = False
     is_planetary_boundary: bool = False
     indicator_type: IndicatorType = IndicatorType.NOT_DESCRIBED
-    target_list: List[SdgTargetABC] = Field(default_factory=list)
+    target_list: list[SdgTargetABC] = Field(default_factory=list)
 
     @computed_field
     def goal_target(self) -> str:
@@ -525,9 +525,7 @@ def _compute_agricultural_area(data):
     sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
 )
 def _compute_agricultural_area_share(data):
-    return (data["Land Cover|Pasture"] + data["Land Cover|Cropland"]) / data[
-        "Land Cover"
-    ]
+    return data["Land Cover|Pasture"] + data["Land Cover|Cropland"] / data["Land Cover"]
 
 
 @register(  # It is a Planetary boundary
@@ -635,10 +633,10 @@ def _compute_agricultural_water(data):
         is_main=False,
         target_list=[
             SdgAbsoluteTarget(
-                "van Vuuren et al. 2022",
                 2030,
                 1,
                 False,
+                source=TargetReference.VV_2022,
             ),
         ],
     ),
@@ -1256,9 +1254,9 @@ def _bii(data):
         target_list=[
             SdgRelativePlanetaryTarget(2015, 1, source=TargetReference.UN_2024),
             SdgAbsolutePlanetaryTarget(
-                0.55, TargetReference.VV_SUBMITTED, is_main_target=True
+                0.55, source=TargetReference.VV_SUBMITTED, is_main_target=True
             ),
-            SdgAbsolutePlanetaryTarget(0.90, TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(0.90, source=TargetReference.VV_SUBMITTED),
         ],
     ),
 )
@@ -1387,7 +1385,7 @@ def _phosphorus(data):
 #     return data[""].copy()
 
 
-# @register(  # it is not a varaible available in IMAGE
+# @register(  # it is not a variable available in IMAGE
 #     name="Decent Energy Access (share)",
 #     definition="Share of population with electricity access",
 #     unit="%",

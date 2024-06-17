@@ -1,4 +1,5 @@
 import pytest
+
 from sdg_tool.indicators import (
     SdgParameters,
     _get_requirements_from_function,
@@ -15,7 +16,7 @@ def test_sdg_parameters_number():
 def test_get_requirements_from_function():
     def function(data):
         """Some docstring with
-        data["Var 0"] to confuse our function
+        data["Var 0"] to confuse our function.
         """
         # Comment data["Var 0"]
         result = data["Var 1"] * data["Var 2"]  # Comment data["Var 0"]

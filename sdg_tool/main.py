@@ -7,6 +7,8 @@ from xarray import open_mfdataset
 from sdg_tool._version import __version__
 from sdg_tool.indicators import default_indicators, dump_indicators_to_json
 
+LINETERMINATOR = "\n"
+
 
 class TraitPath(TraitType):
     def __init__(self, *args, is_file=False, **kwargs):
@@ -62,8 +64,10 @@ class App(Application):
 
         include_indicator_header = True
         include_target_header = True
-        with open(indicators_file_path, "w") as indicators_file, open(
-            targets_file_path, "w"
+        with open(
+            indicators_file_path, mode="w", newline=LINETERMINATOR
+        ) as indicators_file, open(
+            targets_file_path, mode="w", newline=LINETERMINATOR
         ) as targets_file:
             for indicator in default_indicators.values():
                 missing_variables = indicator.missing_variables(dataset)
@@ -83,7 +87,7 @@ class App(Application):
                     indicators_file,
                     index=False,
                     header=include_indicator_header,
-                    mode="a",
+                    lineterminator=LINETERMINATOR,
                 )
                 #
                 if indicator.sdg_parameters and indicator.sdg_parameters[0].target_list:
@@ -99,7 +103,7 @@ class App(Application):
                         targets_file,
                         index=False,
                         header=include_target_header,
-                        mode="a",
+                        lineterminator=LINETERMINATOR,
                     )
                     include_target_header = False
                 #

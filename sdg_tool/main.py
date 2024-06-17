@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from traitlets import Dict, List, TraitType
+from traitlets import Dict, List, TraitType, Unicode
 from traitlets.config.application import Application
 from xarray import open_mfdataset
 
@@ -37,11 +37,13 @@ class App(Application):
         help="Prefix for the output files (.indicators.csv, .targets.csv)",
         config=True,
     )
+    project_name = Unicode("SDG Project", help="Name of the project", config=True)
 
     aliases = Dict(  # type:ignore[assignment]
         {
             "i": "App.input_files",
             "o": "App.output_file_prefix",
+            "p": "App.project_name",
         }
     )
 
@@ -72,16 +74,19 @@ class App(Application):
                     continue
                 self.log.info(f"Calculating indicator '{indicator.name}'")
                 da = indicator.compute(dataset)
-                df = da.expand_dims(
-                    Indicator=[indicator.name], axis=-1
-                ).sdg.to_dataframe()
+                df = (
+                    da.expand_dims(Project=[self.project_name], axis=0)
+                    .expand_dims(Indicator=[indicator.name], axis=-1)
+                    .sdg.to_dataframe()
+                )
                 df.to_csv(indicators_file, index=False, header=include_indicator_header)
                 #
                 if indicator.sdg_parameters and indicator.sdg_parameters[0].target_list:
                     target = indicator.sdg_parameters[0].target_list[0]
                     value = target.calc_target(da.sel(Region="World", drop=True))
                     df = (
-                        value.expand_dims(Indicator=[indicator.name], axis=-1)
+                        value.expand_dims(Project=[self.project_name], axis=0)
+                        .expand_dims(Indicator=[indicator.name], axis=-1)
                         .expand_dims(Target=[target.source], axis=-1)  # type:ignore[attr-defined]
                         .sdg.to_dataframe()
                     )

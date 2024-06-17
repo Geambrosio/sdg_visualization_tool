@@ -79,7 +79,12 @@ class App(Application):
                     .expand_dims(Indicator=[indicator.name], axis=-1)
                     .sdg.to_dataframe()
                 )
-                df.to_csv(indicators_file, index=False, header=include_indicator_header)
+                df.to_csv(
+                    indicators_file,
+                    index=False,
+                    header=include_indicator_header,
+                    mode="a",
+                )
                 #
                 if indicator.sdg_parameters and indicator.sdg_parameters[0].target_list:
                     target = indicator.sdg_parameters[0].target_list[0]
@@ -90,7 +95,12 @@ class App(Application):
                         .expand_dims(Target=[target.source], axis=-1)  # type:ignore[attr-defined]
                         .sdg.to_dataframe()
                     )
-                    df.to_csv(targets_file, index=False, header=include_target_header)
+                    df.to_csv(
+                        targets_file,
+                        index=False,
+                        header=include_target_header,
+                        mode="a",
+                    )
                     include_target_header = False
                 #
                 include_indicator_header = False

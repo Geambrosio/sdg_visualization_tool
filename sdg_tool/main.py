@@ -90,8 +90,11 @@ class App(Application):
                     lineterminator=LINETERMINATOR,
                 )
                 #
-                if indicator.sdg_parameters and indicator.sdg_parameters[0].target_list:
-                    target = indicator.sdg_parameters[0].target_list[0]
+                iter_targets = (
+                    t for p in indicator.sdg_parameters for t in p.target_list
+                )
+                for target in iter_targets:
+                    self.log.debug(f"Calculating {target=}")
                     value = target.calc_target(da.sel(Region="World", drop=True))
                     df = (
                         value.expand_dims(Project=[self.project_name], axis=0)

@@ -96,6 +96,7 @@ class App(Application):
                 for target in iter_targets:
                     self.log.debug(f"Calculating {target=}")
                     value = target.calc_target(da.sel(Region="World", drop=True))
+                    value.attrs["unit"] = indicator.unit
                     df = (
                         value.expand_dims(Project=[self.project_name], axis=0)
                         .expand_dims(Indicator=[indicator.name], axis=-1)

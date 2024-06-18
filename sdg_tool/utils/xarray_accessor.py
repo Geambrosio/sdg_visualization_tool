@@ -66,6 +66,6 @@ class SdgDataArray:
         df.insert(
             loc=unit_location,
             column="Unit",
-            value=self._data_array.attrs.get("unit", ""),
+            value=self._data_array.attrs["unit"],
         )
         return df

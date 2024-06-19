@@ -100,7 +100,7 @@ class App(Application):
                     df = (
                         value.expand_dims(Project=[self.project_name], axis=0)
                         .expand_dims(Indicator=[indicator.name], axis=-1)
-                        .expand_dims(Target=[target.source], axis=-1)  # type:ignore[attr-defined]
+                        .expand_dims(Reference=[target.source], axis=-1)  # type:ignore[attr-defined]
                         .sdg.to_dataframe()
                     )
                     df.to_csv(

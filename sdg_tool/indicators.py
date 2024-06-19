@@ -1410,7 +1410,7 @@ def _phosphorus(data):
 @register(
     name="Sanitation Access (population)",
     definition="Population with sanitation access",
-    unit="",
+    unit="million",
     required_variables={"Population|Sanitation Acces"},
     sdg_parameters=[
         SdgParameters(

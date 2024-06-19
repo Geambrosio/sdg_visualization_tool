@@ -254,7 +254,7 @@ def dump_indicators_to_json(path: Path):
         for key, value in default_indicators.items()
     }
 
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(result, f, indent=4)
 
 

@@ -8,6 +8,7 @@ from sdg_tool._version import __version__
 from sdg_tool.indicators import default_indicators, dump_indicators_to_json
 
 LINETERMINATOR = "\n"
+ENCODER = "utf-8"
 
 
 class TraitPath(TraitType):
@@ -65,9 +66,9 @@ class App(Application):
         include_indicator_header = True
         include_target_header = True
         with open(
-            indicators_file_path, mode="w", newline=LINETERMINATOR
+            indicators_file_path, mode="w", newline=LINETERMINATOR, encoding=ENCODER
         ) as indicators_file, open(
-            targets_file_path, mode="w", newline=LINETERMINATOR
+            targets_file_path, mode="w", newline=LINETERMINATOR, encoding=ENCODER
         ) as targets_file:
             for indicator in default_indicators.values():
                 missing_variables = indicator.missing_variables(dataset)
@@ -88,6 +89,7 @@ class App(Application):
                     index=False,
                     header=include_indicator_header,
                     lineterminator=LINETERMINATOR,
+                    encoding=ENCODER,
                 )
                 #
                 iter_targets = (
@@ -108,6 +110,7 @@ class App(Application):
                         index=False,
                         header=include_target_header,
                         lineterminator=LINETERMINATOR,
+                        encoding=ENCODER,
                     )
                     include_target_header = False
                 #

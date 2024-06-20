@@ -82,6 +82,8 @@ class App(Application):
                 df = (
                     da.expand_dims(Project=[self.project_name], axis=0)
                     .expand_dims(Indicator=[indicator.name], axis=-1)
+                    #.expand_dims(First_level=[indicator.sdg_parameters["is_main"]], axis=-1)
+                    #.expand_dims(First_level=[indicator.is_main], axis=-1)
                     .sdg.to_dataframe()
                 )
                 df.to_csv(
@@ -103,6 +105,7 @@ class App(Application):
                         value.expand_dims(Project=[self.project_name], axis=0)
                         .expand_dims(Indicator=[indicator.name], axis=-1)
                         .expand_dims(Reference=[target.source], axis=-1)  # type:ignore[attr-defined]
+                        .expand_dims(First_level=[target.is_main_target], axis=-1)
                         .sdg.to_dataframe()
                     )
                     df.to_csv(

@@ -33,7 +33,7 @@ class SdgAbsoluteTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    is_main_target: bool = False
+    main_target_for_sdg: int = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = (
@@ -71,7 +71,7 @@ class SdgRelativeTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    is_main_target: bool = False
+    main_target_for_sdg: int = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         """
@@ -108,7 +108,7 @@ class SdgAbsolutePlanetaryTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    is_main_target: bool = False
+    main_target_for_sdg: int = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = xr.zeros_like(indicator) + self.target_goal
@@ -128,7 +128,7 @@ class SdgRelativePlanetaryTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    is_main_target: bool = False
+    main_target_for_sdg: int = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = xr.zeros_like(indicator) + (

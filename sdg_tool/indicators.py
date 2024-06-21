@@ -567,7 +567,7 @@ def _compute_nitrogen_use(data):
             is_planetary_boundary=True,
             target_list=[
                 SdgAbsolutePlanetaryTarget(
-                    1.5, source=TargetReference.UN_2015, is_main_target=True
+                    1.5, source=TargetReference.UN_2015, main_target_for_sdg=13
                 ),
                 SdgAbsolutePlanetaryTarget(2, source=TargetReference.UN_2015),
             ],
@@ -971,7 +971,7 @@ def _compute_energy_demand_pc(data):
                     2030,
                     1.0,
                     source=TargetReference.VV_2022,
-                    is_main_target=True,
+                    main_target_for_sdg=6,
                 ),
             ],
         ),
@@ -992,7 +992,7 @@ def _share_of_pop_sanitation_access(data):
         is_main=True,
         target_list=[
             SdgAbsoluteTarget(
-                2030, 1.0, source=TargetReference.VV_2022, is_main_target=True
+                2030, 1.0, source=TargetReference.VV_2022, main_target_for_sdg=7
             ),
         ],
     ),
@@ -1075,7 +1075,7 @@ def _share_of_food_waste_share(data):
                     2030,
                     0.5,
                     source=TargetReference.UN_2024,
-                    is_main_target=True,
+                    main_target_for_sdg=12,
                 ),
                 SdgAbsoluteTarget(2030, 450.0, source=TargetReference.SOERGEL_2021),
             ],
@@ -1149,7 +1149,7 @@ def _population_water_scarcity(data):
         is_main=True,
         target_list=[
             SdgAbsoluteTarget(
-                2030, 0.0, source=TargetReference.VV_2022, is_main_target=True
+                2030, 0.0, source=TargetReference.VV_2022, main_target_for_sdg=2
             ),
         ],
     ),
@@ -1176,7 +1176,7 @@ def _population_risk_hunger(data):
                 2030,
                 1.0,
                 source=TargetReference.VV_2022,
-                is_main_target=True,
+                main_target_for_sdg=10,
             ),
         ],
     ),
@@ -1195,7 +1195,7 @@ def _gini(data):
         number="3.2.1",
         is_main=True,
         # target_list=[  ##Target is not in the same unit as IMAGE variable
-        #     SdgAbsoluteTarget(25, 2030, source = TargetReference.UN_2024, is_main_target = True),
+        #     SdgAbsoluteTarget(25, 2030, source = TargetReference.UN_2024, main_target_for_sdg = True),
         # ],
     ),
 )
@@ -1254,7 +1254,7 @@ def _bii(data):
         target_list=[
             SdgRelativePlanetaryTarget(2015, 1, source=TargetReference.UN_2024),
             SdgAbsolutePlanetaryTarget(
-                0.55, source=TargetReference.VV_SUBMITTED, is_main_target=True
+                0.55, source=TargetReference.VV_SUBMITTED, main_target_for_sdg=15
             ),
             SdgAbsolutePlanetaryTarget(0.90, source=TargetReference.VV_SUBMITTED),
         ],
@@ -1465,7 +1465,7 @@ def _share_industry_gdp_pc(data):
                     2030,
                     0.35,
                     source=TargetReference.SOERGEL_2021,
-                    is_main_target=True,
+                    main_target_for_sdg=9,
                 ),
                 SdgAbsoluteTarget(2030, 0.70, source=TargetReference.SOERGEL_2021),
             ],

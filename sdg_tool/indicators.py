@@ -41,8 +41,9 @@ TARGET_COLORS = itertools.cycle("gainsboro darkgrey".split())
 
 class IndicatorType(Enum):
     EXO = "Exogenous scenario assumption"
-    PART_ENDO = "Endogenous under direct effect of exogenous scenarios assumption"
-    FULL_ENDO = "Endogenous model result"
+    PART = "Partially endogenous"
+    ENDO = "Endogenous model result"
+    BOTH = "Can be exo or endo"
     NOT_DESCRIBED = "Please, define IndicatorType (endogenous or exogenous)!"
 
 
@@ -396,7 +397,12 @@ def register(*, name: str, cls=Indicator, **kwargs):
     definition="Food Price index for non-energy crops and livestock",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops and Livestock|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="2.c.1",
+        is_main=False,
+        indicator_type=IndicatorType.ENDO
+    ),
 )
 def _compute_food_price_index(data):
     return data["Price|Agriculture|Non-Energy Crops and Livestock|Index"].copy()
@@ -407,7 +413,12 @@ def _compute_food_price_index(data):
     definition="Weighted average price index of livestock",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Livestock|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="2.c.1",
+        is_main=False,
+        indicator_type=IndicatorType.ENDO
+    ),
 )
 def _compute_livestock_price_index(data):
     return data["Price|Agriculture|Livestock|Index"].copy()
@@ -418,7 +429,12 @@ def _compute_livestock_price_index(data):
     definition="Weighted average price index of Non-Energy Crops",
     unit="index (2020 = 1)",
     required_variables={"Price|Agriculture|Non-Energy Crops|Index"},
-    sdg_parameters=SdgParameters(is_indicator=True, number="2.c.1", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="2.c.1",
+        is_main=False,
+        indicator_type=IndicatorType.ENDO
+    ),
 )
 def _compute_non_energy_crop_price_index(data):
     return data["Price|Agriculture|Non-Energy Crops|Index"].copy()
@@ -436,6 +452,7 @@ def _compute_non_energy_crop_price_index(data):
         is_indicator=True,
         number="15.1.1",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgRelativeTarget(2015, 2030, 1.0, False, source=TargetReference.VV_2022),
         ],
@@ -476,7 +493,20 @@ def _compute_forestland(data):
     required_variables={
         "Agricultural Production|Non-Energy",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=[
+        SdgParameters(
+            is_indicator=False,
+            number="2",
+            is_main=False,
+            indicator_type=IndicatorType.ENDO,
+        ),
+        SdgParameters(
+            is_indicator=False,
+            number="12",
+            is_main=False,
+            indicator_type=IndicatorType.ENDO,
+        ),
+    ],       
 )
 def _compute_non_energy_agricultural_production(data):
     return data["Agricultural Production|Non-Energy"].copy()
@@ -487,7 +517,12 @@ def _compute_non_energy_agricultural_production(data):
     definition="Food and feed agricultural production per capita",
     unit="million t DM/yr/pc",
     required_variables={"Agricultural Production|Non-Energy", "Population"},
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="2",
+        is_main=False,
+        IndicatorType=IndicatorType.ENDO
+    ),
 )
 def _compute_non_energy_agricultural_production_pc(data):
     return data["Agricultural Production|Non-Energy"] / data["Population"]
@@ -504,6 +539,8 @@ def _compute_non_energy_agricultural_production_pc(data):
         is_indicator=False,
         number="2",
         is_main=False,
+        is_planetary_boundary=True,
+        IndicatorType=IndicatorType.ENDO,
         target_list=[
             SdgAbsolutePlanetaryTarget(13.0, source=TargetReference.WILLETT_2019),
         ],
@@ -522,7 +559,12 @@ def _compute_agricultural_area(data):
         "Land Cover|Cropland",
         "Land Cover",
     },
-    sdg_parameters=SdgParameters(is_indicator=False, number="2", is_main=False),
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="2",
+        is_main=False,
+        indicator_type=IndicatorType.ENDO,
+    ),
 )
 def _compute_agricultural_area_share(data):
     return data["Land Cover|Pasture"] + data["Land Cover|Cropland"] / data["Land Cover"]
@@ -541,6 +583,7 @@ def _compute_agricultural_area_share(data):
             number="15",
             is_main=False,
             is_planetary_boundary=True,
+            indicator_type=IndicatorType.ENDO,
             target_list=[
                 SdgAbsolutePlanetaryTarget(62.0, source=TargetReference.VV_SUBMITTED),
                 SdgAbsolutePlanetaryTarget(82.0, source=TargetReference.VV_SUBMITTED),
@@ -565,11 +608,12 @@ def _compute_nitrogen_use(data):
             number="13",
             is_main=True,
             is_planetary_boundary=True,
+            indicator_type=IndicatorType.ENDO,
             target_list=[
                 SdgAbsolutePlanetaryTarget(
-                    1.5, source=TargetReference.UN_2015, main_target_for_sdg=13
+                    1.75, source=TargetReference.UN_2015, main_target_for_sdg=13
                 ),
-                SdgAbsolutePlanetaryTarget(2, source=TargetReference.UN_2015),
+                SdgAbsolutePlanetaryTarget(1.5, source=TargetReference.UN_2015),
             ],
         ),
     ],
@@ -590,6 +634,7 @@ def _compute_global_mean_temperature_increase(data):
         number="6",
         is_main=False,
         is_planetary_boundary=True,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgAbsolutePlanetaryTarget(2500.0, source=TargetReference.WILLETT_2019),
             SdgAbsolutePlanetaryTarget(4000.0, source=TargetReference.VV_SUBMITTED),
@@ -627,19 +672,35 @@ def _compute_agricultural_water(data):
     definition="Share of population with electricity access",
     unit="%",
     required_variables={"Population|Electricity Access", "Population"},
-    sdg_parameters=SdgParameters(
+    sdg_parameters=[
+        SdgParameters(
         is_indicator=True,
         number="7.1.1",
         is_main=False,
-        target_list=[
+        indicator_type=IndicatorType.BOTH,
+        target_list=
             SdgAbsoluteTarget(
                 2030,
                 1,
                 False,
                 source=TargetReference.VV_2022,
             ),
-        ],
-    ),
+        ),
+        SdgParameters(
+        is_indicator=False,
+        number="1",
+        is_main=False,
+        indicator_type=IndicatorType.BOTH,
+        target_list=[
+            SdgAbsoluteTarget(
+                2030,
+                1,
+                False,
+                source=TargetReference.VV_2022,
+                ),
+            ],
+        ),
+    ],
 )
 def _compute_proportion_of_population_with_access_to_electricity(data):
     return data["Population|Electricity Access"] / data["Population"]
@@ -654,6 +715,7 @@ def _compute_proportion_of_population_with_access_to_electricity(data):
         is_indicator=True,
         number="7.3.1",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _compute_primary_energy_intensity(data):
@@ -669,6 +731,7 @@ def _compute_primary_energy_intensity(data):
         is_indicator=False,
         number="7",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _compute_co2_price(data):
@@ -680,11 +743,20 @@ def _compute_co2_price(data):
     definition="Bioenergy cropland in relation to total land area",
     unit="%",
     required_variables={"Land Cover|Cropland|Energy Crops", "Land Cover"},
-    sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="7",
-        is_main=False,
-    ),
+    sdg_parameters=[
+        SdgParameters(
+            is_indicator=False,
+            number="2",
+            is_main=False,
+            indicator_type=IndicatorType.ENDO
+        ),
+        SdgParameters(
+            is_indicator=False,
+            number="7",
+            is_main=False,
+            indicator_type=IndicatorType.ENDO
+        ),
+    ],
 )
 def _compute_bioenergy_land_use_share(data):
     return data["Land Cover|Cropland|Energy Crops"] / data["Land Cover"]
@@ -699,6 +771,7 @@ def _compute_bioenergy_land_use_share(data):
         is_indicator=True,
         number="8.1.1",
         is_main=False,
+        indicator_type=IndicatorType.EXO,
     ),
 )
 def _compute_gdp_growth_per_capita(data):
@@ -712,7 +785,8 @@ def _compute_gdp_growth_per_capita(data):
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="9",
-        is_main=False,
+        is_main=False,]
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _compute_gdp_emission_intensity(data):
@@ -727,6 +801,7 @@ def _compute_gdp_emission_intensity(data):
         is_indicator=False,
         number="9",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _share_of_coal_in_energy_mix(data):
@@ -767,11 +842,13 @@ def _share_of_coal_in_energy_mix(data):
             is_indicator=False,
             number="11",
             is_main=False,
+            indicator_type=IndicatorType.PART,
         ),
         SdgParameters(
             is_indicator=False,
             number="12",
             is_main=False,
+            indicator_type=IndicatorType.PART,
         ),
     ],
 )
@@ -788,11 +865,13 @@ def _compute_plastics_recycling(data):
             is_indicator=False,
             number="11",
             is_main=False,
+            indicator_type=IndicatorType.PART,
         ),
         SdgParameters(
             is_indicator=False,
             number="12",
             is_main=False,
+            indicator_type=IndicatorType.PART,
         ),
     ],
 )
@@ -842,6 +921,7 @@ def _compute_total_food_production(data):
         is_indicator=False,
         number="12",
         is_main=False,
+        indicator_type=IndicatorType.EXO,
     ),
 )
 def _compute_gdp_(data):
@@ -858,14 +938,28 @@ def _compute_gdp_(data):
             is_indicator=True,
             number="6.1.1",
             is_main=False,
+            indicator_type=IndicatorType.PART, 
             target_list=[
-                SdgAbsoluteTarget(2030, 1.0, source=TargetReference.VV_2022),
+                SdgAbsoluteTarget(2030, 1.0, is_max_value=False, source=TargetReference.VV_2022),
+            ],
+        ),
+        SdgParameters(
+            is_indicator=False,
+            number="1",
+            is_main=False,
+            indicator_type=IndicatorType.PART,
+            target_list=[
+                SdgAbsoluteTarget(2030, 1.0, is_max_value=False, source=TargetReference.VV_2022),
             ],
         ),
         SdgParameters(
             is_indicator=False,
             number="3",
             is_main=False,
+            indicator_type=IndicatorType.PART,
+            target_list=[
+                SdgAbsoluteTarget(2030, 1.0, is_max_value=False, source=TargetReference.VV_2022),
+            ],
         ),
     ],
 )
@@ -881,6 +975,7 @@ def _compute_drinking_water_(data):
         is_indicator=False,
         number="11",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _compute_energy_demand_public_transport_pc_(data):
@@ -898,6 +993,7 @@ def _compute_energy_demand_public_transport_pc_(data):
         is_indicator=False,
         number="13",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgAbsoluteTarget(2030, 3100, source=TargetReference.SOERGEL_2021),
             SdgAbsoluteTarget(2030, 1000, source=TargetReference.SOERGEL_2021),
@@ -920,6 +1016,7 @@ def _compute_net_ghg_emissions_(data):
         is_indicator=False,
         number="13",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _compute_net_ghg_emissions_pc_(data):
@@ -935,6 +1032,7 @@ def _compute_net_ghg_emissions_pc_(data):
         is_indicator=False,
         number="13",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _compute_energy_demand(data):
@@ -950,6 +1048,7 @@ def _compute_energy_demand(data):
         is_indicator=False,
         number="13",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _compute_energy_demand_pc(data):
@@ -958,22 +1057,33 @@ def _compute_energy_demand_pc(data):
 
 @register(
     name="Sanitation Access (share)",
-    definition="Share of population with sanitation access",
+    definition="Proportion of population using safely managed drinking water services",
     unit="%",
     required_variables={"Population|Sanitation Acces", "Population"},
+    indicator_type=IndicatorType.BOTH,
     sdg_parameters=[
         SdgParameters(
             is_indicator=True,
             number="6.2.1",
             is_main=True,
-            target_list=[
-                SdgAbsoluteTarget(
+            target_list=SdgAbsoluteTarget(
                     2030,
                     1.0,
+                    is_max_value=False,
                     source=TargetReference.VV_2022,
                     main_target_for_sdg=6,
-                ),
-            ],
+            )
+        ),
+        SdgParameters(
+            is_indicator=False,
+            number="1",
+            is_main=False,
+            target_list=SdgAbsoluteTarget(
+                    2030,
+                    1.0,
+                    is_max_value=False,
+                    source=TargetReference.VV_2022,
+            )
         ),
     ],
 )
@@ -981,24 +1091,25 @@ def _share_of_pop_sanitation_access(data):
     return data["Population|Sanitation Acces"] / data["Population"]
 
 
-@register(
-    name="Electricity Access (share)",
-    definition="Share of population with electricity access",
-    unit="%",
-    required_variables={"Population|Electricity Access", "Population"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="7.1.1",
-        is_main=True,
-        target_list=[
-            SdgAbsoluteTarget(
-                2030, 1.0, source=TargetReference.VV_2022, main_target_for_sdg=7
-            ),
-        ],
-    ),
-)
-def _share_of_pop_electricity_access(data):
-    return data["Population|Electricity Access"] / data["Population"]
+# @register(
+#     name="Electricity Access (share)",
+#     definition="Share of population with electricity access",
+#     unit="%",
+#     required_variables={"Population|Electricity Access", "Population"},
+#     sdg_parameters=SdgParameters(
+#         is_indicator=True,
+#         number="7.1.1",
+#         is_main=True,
+#         indicator_type=IndicatorType.BOTH,
+#         target_list=[
+#             SdgAbsoluteTarget(
+#                 2030, 1.0, source=TargetReference.VV_2022, main_target_for_sdg=7
+#             ),
+#         ],
+#     ),
+# )
+# def _share_of_pop_electricity_access(data):
+#     return data["Population|Electricity Access"] / data["Population"]
 
 
 # @register(  # made up indicator without all required data variables
@@ -1032,6 +1143,7 @@ def _share_of_pop_electricity_access(data):
         is_indicator=True,
         number="7.1",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgAbsoluteTarget(2030, 0.0, source=TargetReference.VV_2022),
         ],
@@ -1050,6 +1162,7 @@ def _share_of_pop_solid_fuels(data):
         is_indicator=False,
         number="12",
         is_main=False,
+        indicator_type=IndicatorType.EXO,
         target_list=[
             SdgAbsoluteTarget(2030, 0.15, source=TargetReference.VV_2022),
         ],
@@ -1069,6 +1182,7 @@ def _share_of_food_waste_share(data):
             is_indicator=True,
             number="12.3.1",
             is_main=True,
+            indicator_type=IndicatorType.EXO,
             target_list=[
                 SdgRelativeTarget(
                     2015,
@@ -1095,6 +1209,7 @@ def _share_of_food_waste_per_capita(data):
         is_indicator=False,
         number="13",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgAbsolutePlanetaryTarget(1.9, source=TargetReference.VV_SUBMITTED),
             SdgAbsolutePlanetaryTarget(2.6, source=TargetReference.VV_SUBMITTED),
@@ -1114,6 +1229,7 @@ def _radiative_forcing(data):
         is_indicator=True,
         number="6.4.2",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgRelativeTarget(2015, 2030, 1.0, source=TargetReference.VV_2022),
         ],
@@ -1132,6 +1248,7 @@ def _area_water_scarcity(data):
         is_indicator=True,
         number="6.4.2",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _population_water_scarcity(data):
@@ -1143,16 +1260,31 @@ def _population_water_scarcity(data):
     definition="Number of people at risk of hunger",
     unit="million",
     required_variables={"Population|Risk of Hunger"},
-    sdg_parameters=SdgParameters(
-        is_indicator=True,
-        number="2.1",
-        is_main=True,
-        target_list=[
-            SdgAbsoluteTarget(
-                2030, 0.0, source=TargetReference.VV_2022, main_target_for_sdg=2
+    sdg_parameters=[
+        SdgParameters(
+            is_indicator=True,
+            number="2.1",
+            is_main=True,
+            IndicatorType=IndicatorType.PART,
+            target_list=SdgAbsoluteTarget(
+                    2030,
+                    0.0,
+                    source=TargetReference.VV_2022,
+                    main_target_for_sdg=2,
+            )
+        ),
+        SdgParameters(
+            is_indicator=False,
+            number="3",
+            is_main=False,
+            IndicatorType=IndicatorType.PART,
+            target_list=SdgAbsoluteTarget(
+                    2030,
+                    0.0,
+                    source=TargetReference.VV_2022,
             ),
-        ],
-    ),
+        ),
+    ],
 )
 def _population_risk_hunger(data):
     return data["Population|Risk of Hunger"].copy()
@@ -1170,6 +1302,7 @@ def _population_risk_hunger(data):
         is_indicator=False,
         number="10",
         is_main=True,
+        indicator_type=IndicatorType.EXO,
         target_list=[
             SdgRelativeTarget(
                 2015,
@@ -1186,7 +1319,7 @@ def _gini(data):
 
 
 @register(
-    name="Child Mortality",
+    name="Under 5 Mortality rate",
     definition="Child mortality of under 5",
     unit="million",
     required_variables={"Population|Child Mortality"},
@@ -1194,6 +1327,7 @@ def _gini(data):
         is_indicator=True,
         number="3.2.1",
         is_main=True,
+        indicator_type=IndicatorType.PART, 
         # target_list=[  ##Target is not in the same unit as IMAGE variable
         #     SdgAbsoluteTarget(25, 2030, source = TargetReference.UN_2024, main_target_for_sdg = True),
         # ],
@@ -1215,6 +1349,7 @@ def _child_mortality(data):
         is_indicator=True,
         number="9.4.1",
         is_main=False,
+        indicator_type=IndicatorType.ENDO
     ),
 )
 def _co2_industry_emiss_intensity(data):
@@ -1231,6 +1366,7 @@ def _co2_industry_emiss_intensity(data):
         number="15.5",
         is_main=False,
         is_planetary_boundary=True,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgRelativePlanetaryTarget(2015, 1, source=TargetReference.UN_2024),
             SdgAbsolutePlanetaryTarget(0.8, source=TargetReference.SOERGEL_2021),
@@ -1251,6 +1387,7 @@ def _bii(data):
         number="15.5",
         is_main=True,
         is_planetary_boundary=True,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgRelativePlanetaryTarget(2015, 1, source=TargetReference.UN_2024),
             SdgAbsolutePlanetaryTarget(
@@ -1277,6 +1414,7 @@ def _msa(data):
         is_indicator=False,
         number="15",
         is_main=False,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _natural_land(data):
@@ -1294,6 +1432,8 @@ def _natural_land(data):
         is_indicator=False,
         number="1",
         is_main=False,
+        indicator_type=IndicatorType.EXO,
+
     ),
 )
 def _consumption_pc(data):
@@ -1310,6 +1450,7 @@ def _consumption_pc(data):
         number="13",
         is_main=False,
         is_planetary_boundary=True,
+        indicator_type=IndicatorType.ENDO,
         # target_list=[
         #     SdgAbsolutePlanetaryTarget(
         #         276, source=TargetReference.VV_SUBMITTED),  #VV target is not expressed as W/m2
@@ -1322,7 +1463,7 @@ def _ozone(data):
 
 @register(
     name="Water nitrogen concentration",
-    definition="Nitrogen concentration on wate",
+    definition="Nitrogen concentration on water",
     unit="mg N/l",
     required_variables={"Water Quality|Nitrogen Concentration"},
     sdg_parameters=SdgParameters(
@@ -1330,6 +1471,7 @@ def _ozone(data):
         number="14",
         is_main=False,
         is_planetary_boundary=True,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _nitrogen(data):
@@ -1346,6 +1488,7 @@ def _nitrogen(data):
         number="14",
         is_main=False,
         is_planetary_boundary=True,
+        indicator_type=IndicatorType.ENDO,
     ),
 )
 def _phosphorus(data):
@@ -1437,6 +1580,7 @@ def _pop_sanitation_access(data):
             is_indicator=True,
             number="9.2.1",
             is_main=False,
+            indicator_type=IndicatorType.EXO,
         ),
     ],
 )
@@ -1460,14 +1604,20 @@ def _share_industry_gdp_pc(data):
             is_indicator=False,
             number="9",
             is_main=True,
+            indicator_type=IndicatorType.ENDO,         
             target_list=[
                 SdgAbsoluteTarget(
                     2030,
                     0.35,
+                    is_max_value=False,
                     source=TargetReference.SOERGEL_2021,
                     main_target_for_sdg=9,
                 ),
-                SdgAbsoluteTarget(2030, 0.70, source=TargetReference.SOERGEL_2021),
+                SdgAbsoluteTarget(
+                    2030,
+                    0.70,
+                    is_max_value=False,
+                    source=TargetReference.SOERGEL_2021),
             ],
         ),
     ],
@@ -1489,6 +1639,7 @@ def _share_electricity_hydrogen_industry(data):
         number="13",
         is_main=False,
         is_planetary_boundary=True,
+        indicator_type=IndicatorType.ENDO,
         target_list=[
             SdgAbsolutePlanetaryTarget(4.7, source=TargetReference.WILLETT_2019),
             SdgAbsolutePlanetaryTarget(5.4, source=TargetReference.WILLETT_2019),

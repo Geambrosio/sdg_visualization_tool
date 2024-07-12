@@ -82,6 +82,7 @@ class App(Application):
                 df = (
                     da.expand_dims(Project=[self.project_name], axis=0)
                     .expand_dims(Indicator=[indicator.name], axis=-1)
+                    .expand_dims(Definition=[indicator.definition], axis=-1)
                     .sdg.to_dataframe()
                 )
                 df.to_csv(

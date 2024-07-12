@@ -678,13 +678,14 @@ def _compute_agricultural_water(data):
         number="7.1.1",
         is_main=False,
         indicator_type=IndicatorType.BOTH,
-        target_list=
+        target_list=[
             SdgAbsoluteTarget(
                 2030,
                 1,
                 False,
                 source=TargetReference.VV_2022,
-            ),
+                ),
+            ],
         ),
         SdgParameters(
         is_indicator=False,
@@ -785,7 +786,7 @@ def _compute_gdp_growth_per_capita(data):
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="9",
-        is_main=False,]
+        is_main=False,
         indicator_type=IndicatorType.ENDO,
     ),
 )
@@ -1060,30 +1061,35 @@ def _compute_energy_demand_pc(data):
     definition="Proportion of population using safely managed drinking water services",
     unit="%",
     required_variables={"Population|Sanitation Acces", "Population"},
-    indicator_type=IndicatorType.BOTH,
     sdg_parameters=[
         SdgParameters(
             is_indicator=True,
             number="6.2.1",
             is_main=True,
-            target_list=SdgAbsoluteTarget(
+            indicator_type=IndicatorType.BOTH,
+            target_list=[
+                SdgAbsoluteTarget(
                     2030,
                     1.0,
                     is_max_value=False,
                     source=TargetReference.VV_2022,
                     main_target_for_sdg=6,
-            )
+                )
+            ],
         ),
         SdgParameters(
             is_indicator=False,
             number="1",
             is_main=False,
-            target_list=SdgAbsoluteTarget(
+            indicator_type=IndicatorType.BOTH,
+            target_list=[
+                SdgAbsoluteTarget(
                     2030,
                     1.0,
                     is_max_value=False,
                     source=TargetReference.VV_2022,
-            )
+                )
+            ],
         ),
     ],
 )
@@ -1266,23 +1272,27 @@ def _population_water_scarcity(data):
             number="2.1",
             is_main=True,
             IndicatorType=IndicatorType.PART,
-            target_list=SdgAbsoluteTarget(
+            target_list=[
+                SdgAbsoluteTarget(
                     2030,
                     0.0,
                     source=TargetReference.VV_2022,
                     main_target_for_sdg=2,
-            )
+                )
+            ],
         ),
         SdgParameters(
             is_indicator=False,
             number="3",
             is_main=False,
             IndicatorType=IndicatorType.PART,
-            target_list=SdgAbsoluteTarget(
+            target_list=[
+                SdgAbsoluteTarget(
                     2030,
                     0.0,
                     source=TargetReference.VV_2022,
-            ),
+                ),
+            ],
         ),
     ],
 )

@@ -781,6 +781,7 @@ def _compute_gdp_growth_per_capita(data):
 
 @register(
     name="GDP intensity (per Mt CO2-equiv emission)",
+    definition="Gross Domestic Product per Mt CO2-equiv emission",
     unit="billion US$2010/Mt CO2-equiv",
     required_variables={"GDP|PPP", "Emissions|Kyoto Gases"},
     sdg_parameters=SdgParameters(
@@ -796,6 +797,7 @@ def _compute_gdp_emission_intensity(data):
 
 @register(
     name="Coal in energy mix (share)",
+    definition="Share of coal in energy mix",
     unit="%",
     required_variables={"Primary Energy|Coal", "Primary Energy"},
     sdg_parameters=SdgParameters(
@@ -836,6 +838,7 @@ def _share_of_coal_in_energy_mix(data):
 
 @register(
     name="Material recycling (plastics)",
+    definition="Recycled plastic",
     unit="Mt/year",
     required_variables={"Material recycling|Plastics"},
     sdg_parameters=[
@@ -859,6 +862,7 @@ def _compute_plastics_recycling(data):
 
 @register(
     name="Material recycling (chemicals)",
+    definition="Recycled chemicals",
     unit="Mt/year",
     required_variables={"Material recycling|Chemicals"},
     sdg_parameters=[
@@ -970,6 +974,7 @@ def _compute_drinking_water_(data):
 
 @register(
     name="Energy demand for public transport (per capita)",
+    definition="Per capita energy demand for public transport",
     unit="EJ/yr/pc",
     required_variables={"Final Energy|Transportation|Passenger", "Population"},
     sdg_parameters=SdgParameters(

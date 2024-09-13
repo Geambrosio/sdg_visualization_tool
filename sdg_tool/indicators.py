@@ -401,7 +401,10 @@ def register(*, name: str, cls=Indicator, **kwargs):
         is_indicator=True,
         number="2.c.1",
         is_main=False,
-        indicator_type=IndicatorType.ENDO
+        indicator_type=IndicatorType.ENDO,
+        target_list=[
+        SdgAbsoluteTarget(2030, 1.0, True, source=TargetReference.SOERGEL_SUBMITTED),
+        ],
     ),
 )
 def _compute_food_price_index(data):
@@ -412,6 +415,21 @@ def _compute_food_price_index(data):
     name="Livestock Price Index",
     definition="Weighted average price index of livestock",
     unit="index (2020 = 1)",
+    required_variables={"Price|Agriculture|Livestock|Index"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="2.c.1",
+        is_main=False,
+        indicator_type=IndicatorType.ENDO
+    ),
+)
+def _compute_livestock_price_index(data):
+    return data["Price|Agriculture|Livestock|Index"].copy()
+
+@register(
+    name="Ocean Acidification",
+    definition="Average acidity of ocean water",
+    unit="pH",
     required_variables={"Price|Agriculture|Livestock|Index"},
     sdg_parameters=SdgParameters(
         is_indicator=True,
@@ -676,7 +694,7 @@ def _compute_agricultural_water(data):
         SdgParameters(
         is_indicator=True,
         number="7.1.1",
-        is_main=False,
+        is_main=True,
         indicator_type=IndicatorType.BOTH,
         target_list=[
             SdgAbsoluteTarget(
@@ -945,7 +963,7 @@ def _compute_gdp_(data):
             is_main=False,
             indicator_type=IndicatorType.PART, 
             target_list=[
-                SdgAbsoluteTarget(2030, 1.0, is_max_value=False, source=TargetReference.VV_2022),
+                SdgAbsoluteTarget(2030, 1.0, is_max_value=True, source=TargetReference.UN_2024),
             ],
         ),
         SdgParameters(
@@ -954,7 +972,7 @@ def _compute_gdp_(data):
             is_main=False,
             indicator_type=IndicatorType.PART,
             target_list=[
-                SdgAbsoluteTarget(2030, 1.0, is_max_value=False, source=TargetReference.VV_2022),
+                SdgAbsoluteTarget(2030, 1.0, is_max_value=True, source=TargetReference.UN_2024),
             ],
         ),
         SdgParameters(
@@ -963,13 +981,13 @@ def _compute_gdp_(data):
             is_main=False,
             indicator_type=IndicatorType.PART,
             target_list=[
-                SdgAbsoluteTarget(2030, 1.0, is_max_value=False, source=TargetReference.VV_2022),
+                SdgAbsoluteTarget(2030, 1.0, is_max_value=True, source=TargetReference.UN_2024),
             ],
         ),
     ],
 )
 def _compute_drinking_water_(data):
-    return data["Population|Drinking Water Access"] / data["Population"]
+    return (data["Population|Drinking Water Access"] / data["Population"])*100
 
 
 @register(
@@ -1629,7 +1647,7 @@ def _share_industry_gdp_pc(data):
                     main_target_for_sdg=9,
                 ),
                 SdgAbsoluteTarget(
-                    2030,
+                    2050,
                     0.70,
                     is_max_value=False,
                     source=TargetReference.SOERGEL_2021),

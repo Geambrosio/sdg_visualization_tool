@@ -19,6 +19,7 @@ class TargetReference(str, Enum):
     UN_2024 = "United Nations 2024. https://unstats.un.org/sdgs/indicators/Global-Indicator-Framework-after-2024-refinement-English.pdf"
     VV_SUBMITTED = "van Vuuren et al. (submitted) - Planetary Boundaries"
     SOERGEL_2021 = "Soergel et al. 2021. https://doi.org/10.1038/s41558-021-01098-3"
+    SOERGEL_SUBMITTED = "Soergel et al. (submitted) - SHAPE"
     NOT_DESCRIBED = "Please, define TargetReference!"
 
     def __str__(self) -> str:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fnmatch import filter as pattern_filter
 from typing import TYPE_CHECKING
+from scipy.integrate import cumulative_trapezoid
 
 import xarray as xr
 
@@ -69,3 +70,29 @@ class SdgDataArray:
             value=self._data_array.attrs["unit"],
         )
         return df
+    
+    def cumulative_trapezoid(self, dim, initial: float = 0) -> xr.DataArray:
+        """Calculate the cumulative trapezoidal integration of the data.
+ 
+        Parameters
+        ----------
+        dim : str
+            Dimension to integrate along
+        initial : float, optional
+            Value to start the integration from, by default 0
+ 
+        Returns
+        -------
+        xr.DataArray
+            The integrated data
+        """
+        return xr.apply_ufunc(
+            cumulative_trapezoid,
+            self._data_array,
+            input_core_dims=[[dim]],
+            output_core_dims=[[dim]],
+            dask="parallelized",
+            output_dtypes=[self._data_array.dtype],
+            kwargs={"x": self._data_array[dim], "axis": -1, "initial": initial},
+        )
+  

@@ -62,6 +62,8 @@ class SdgParameters(BaseModel):
         by default False
     is_planetary_boundary : bool
         by default False
+    is_contextual: bool
+        by default False
 
     Examples
     --------
@@ -75,7 +77,7 @@ class SdgParameters(BaseModel):
     number: str
     is_indicator: bool = True
     is_main: bool = False
-    is_contextual = False
+    is_contextual: bool = False
     is_planetary_boundary: bool = False
     indicator_type: IndicatorType = IndicatorType.NOT_DESCRIBED
     target_list: list[SdgTargetABC] = Field(default_factory=list)
@@ -406,7 +408,7 @@ def register(*, name: str, cls=Indicator, **kwargs):
         is_main=False,
         indicator_type=IndicatorType.ENDO,
         target_list=[
-        SdgAbsoluteTarget(2030, 1.0, True, source=TargetReference.SOERGEL_SUBMITTED),
+        SdgAbsoluteTarget(2030, 1.0, True, source=TargetReference.SOERGEL_2024),
         ],
     ),
 )
@@ -425,7 +427,7 @@ def _compute_food_price_index(data):
         is_main=False,
         indicator_type=IndicatorType.ENDO,
         target_list=[
-        SdgAbsoluteTarget(2030, 1.0, is_max_value=True, source=TargetReference.SOERGEL_SUBMITTED),
+        SdgAbsoluteTarget(2030, 1.0, is_max_value=True, source=TargetReference.SOERGEL_2024),
         ],
     ),
 )
@@ -470,7 +472,7 @@ def _compute_ocean_acidification(data):
         is_main=False,
         indicator_type=IndicatorType.ENDO,
         target_list=[
-        SdgAbsoluteTarget(2030, 1.0, is_max_value=True, source=TargetReference.SOERGEL_SUBMITTED),
+        SdgAbsoluteTarget(2030, 1.0, is_max_value=True, source=TargetReference.SOERGEL_2024),
         ],
     ),
 )
@@ -787,7 +789,7 @@ def _compute_proportion_of_population_with_access_to_electricity(data):
 
 @register(
     name="Primary Energy intensity (per US$)",
-    definition="Primary energy per unit of GDP PPP",
+    definition="Primary energy per unit of gross domestic product based on purchasing power parity (GDP PPP)",
     unit="EJ/billion US$2010",
     required_variables={"Primary Energy", "GDP|PPP"},
     sdg_parameters=SdgParameters(
@@ -850,10 +852,10 @@ def _compute_bioenergy_land_use_share(data):
     sdg_parameters=SdgParameters(
         is_indicator=True,
         number="8.1.1",
-        is_main=True,
+        is_main=False,
         indicator_type=IndicatorType.EXO,
         target_list=[
-            SdgAbsoluteTarget(2030, 7, False, source=TargetReference.UN_2024, main_target_for_sdg=8),
+            SdgAbsoluteTarget(2030, 7, False, source=TargetReference.UN_2024),
             ],
     ),
 )
@@ -863,17 +865,17 @@ def _compute_gdp_growth_per_capita(data):
 
 
 @register(
-    name="Global income convergence (Global GDP|PPP|Per Capita ratio to OECD)",
-    definition="Global GDP|PPP|Per Capita ratio to IMAGE regions representing OECD countries - USA, Canada, Mexico, Western and Central Europe, Turkey, Korea Region, Japan and Oceania",
+    name="Global income convergence (Global GDP Per Capita ratio to OECD)",
+    definition="Global gross domestic product (GDP) based on purchasing power parity (PPP) per capita ratio to IMAGE regions representing OECD countries - USA, Canada, Mexico, Western and Central Europe, Turkey, Korea Region, Japan and Oceania",
     unit="%",
     required_variables={"GDP|PPP", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="8.1.1",
-        is_main=False,
+        is_main=True,
         indicator_type=IndicatorType.EXO,
         target_list=[
-            SdgAbsoluteTarget(2030, 41, False, source=TargetReference.SOERGEL_2021),
+            SdgAbsoluteTarget(2030, 41, False, source=TargetReference.SOERGEL_2021, main_target_for_sdg=8),
             SdgAbsoluteTarget(2050, 55, False, source=TargetReference.SOERGEL_2021),
             ],
     ),
@@ -1161,7 +1163,7 @@ def _compute_energy_demand_pc(data):
 
 @register(
     name="Population with sanitation access (share)",
-    definition="Proportion of population using safely managed drinking water services",
+    definition="Share of population using safely managed sanitation facilities",
     unit="%",
     required_variables={"Population|Sanitation Acces", "Population"},
     sdg_parameters=[
@@ -1435,7 +1437,7 @@ def _child_mortality(data):
             is_main=False,
             indicator_type=IndicatorType.ENDO, 
             target_list=[
-                SdgAbsoluteTarget(2030, 0.001, source=TargetReference.SOERGEL_SUBMITTED),
+                SdgAbsoluteTarget(2030, 0, source=TargetReference.SOERGEL_2024),
             ],
         ),
         SdgParameters(
@@ -1445,7 +1447,7 @@ def _child_mortality(data):
             is_contextual = True,
             indicator_type=IndicatorType.ENDO, 
             target_list=[
-                SdgAbsoluteTarget(2030, 0.001, source=TargetReference.SOERGEL_SUBMITTED,),
+                SdgAbsoluteTarget(2030, 0, source=TargetReference.SOERGEL_2024,),
             ],
         ),
     ]            
@@ -1486,9 +1488,9 @@ def _co2_industry_emiss_intensity(data):
         is_main=False,
         indicator_type=IndicatorType.ENDO,
             target_list=[
-                SdgAbsoluteTarget(2030, 21400, source = TargetReference.SOERGEL_SUBMITTED,),
-                SdgAbsoluteTarget(2050, 1400,  source = TargetReference.SOERGEL_SUBMITTED,),
-                SdgAbsoluteTarget(2100, -6800, source = TargetReference.SOERGEL_SUBMITTED,),
+                SdgAbsoluteTarget(2030, 21400, source = TargetReference.SOERGEL_2024,),
+                SdgAbsoluteTarget(2050, 1400,  source = TargetReference.SOERGEL_2024,),
+                SdgAbsoluteTarget(2100, -6800, source = TargetReference.SOERGEL_2024,),
             ],
     ),
 )
@@ -1510,9 +1512,9 @@ def _co2_emiss(data):
         is_main=False,
         indicator_type=IndicatorType.ENDO,
             target_list=[
-                SdgAbsoluteTarget(2030, 9900, source = TargetReference.SOERGEL_SUBMITTED,),
-                SdgAbsoluteTarget(2050, 7400, source = TargetReference.SOERGEL_SUBMITTED,),
-                SdgAbsoluteTarget(2100, 6400, source = TargetReference.SOERGEL_SUBMITTED,),
+                SdgAbsoluteTarget(2030, 9900, source = TargetReference.SOERGEL_2024,),
+                SdgAbsoluteTarget(2050, 7400, source = TargetReference.SOERGEL_2024,),
+                SdgAbsoluteTarget(2100, 6400, source = TargetReference.SOERGEL_2024,),
             ],
     ),
 )
@@ -1535,9 +1537,9 @@ def _co2_emiss(data):
         is_main=False,
         indicator_type=IndicatorType.ENDO,
             target_list=[
-                SdgAbsoluteTarget(2030, 26.8, source = TargetReference.SOERGEL_SUBMITTED,),
-                SdgAbsoluteTarget(2050, 55.9, source = TargetReference.SOERGEL_SUBMITTED,),
-                SdgAbsoluteTarget(2100, 73.2, source = TargetReference.SOERGEL_SUBMITTED,),
+                SdgAbsoluteTarget(2030, 26.8, source = TargetReference.SOERGEL_2024,),
+                SdgAbsoluteTarget(2050, 55.9, source = TargetReference.SOERGEL_2024,),
+                SdgAbsoluteTarget(2100, 73.2, source = TargetReference.SOERGEL_2024,),
             ],
     ),
 )
@@ -1547,7 +1549,7 @@ def _electrification_hydrogen_share(data):
 
 @register(
     name="Secondary steel (share)",
-    definition="secondary steel share in total steel production",
+    definition="Share of secondary steel in total steel production",
     unit="%",
     required_variables={"Production|Iron and Steel|Secondary Steel|Volume", "Production|Iron and Steel|Volume"},
     sdg_parameters=[
@@ -1849,7 +1851,7 @@ def _share_electricity_hydrogen_industry(data):
 
 @register(
     name="CH4 and N2O AFOLU emissions",
-    definition="Net Methane and nitrous oxide emissions from Agriculture, Forestry, and Other Land Use and sink in CO2 equivalent",
+    definition="Net methane and nitrous oxide emissions and sink from agriculture, forestry, and other land use in CO2 equivalent",
     unit="Gt CO2-equiv/yr",
     required_variables={"Emissions|CH4|AFOLU", "Emissions|N2O|AFOLU"},
     sdg_parameters=SdgParameters(

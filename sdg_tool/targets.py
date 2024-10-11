@@ -19,7 +19,7 @@ class TargetReference(str, Enum):
     UN_2024 = "United Nations 2024. https://unstats.un.org/sdgs/indicators/Global-Indicator-Framework-after-2024-refinement-English.pdf"
     VV_SUBMITTED = "van Vuuren et al. (under review) - Planetary Boundaries"
     SOERGEL_2021 = "Soergel et al. 2021. https://doi.org/10.1038/s41558-021-01098-3"
-    SOERGEL_SUBMITTED = "Soergel et al. (forthcoming) - SHAPE"
+    SOERGEL_2024 = "Soergel et al. 2024 - https://doi.org/10.1088/1748-9326/ad80af"
     IEA_2020 = "International Energy Agency 2020. https://www.iea.org/reports/iron-and-steel-technology-roadmap"
     SHARROW_2022 = "Sharrow et al. 2022. https://www.thelancet.com/journals/langlo/article/PIIS2214-109X(21)00515-5"
     NOT_DESCRIBED = "Please, define TargetReference!"

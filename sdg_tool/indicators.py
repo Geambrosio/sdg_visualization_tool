@@ -1127,6 +1127,31 @@ def _compute_net_ghg_emissions_pc_(data):
     return data["Emissions|Kyoto Gases"] / data["Population"]
 
 
+@register(
+    name="Buildings CO2 emissions (per capita)",
+    definition="Emissions of carbon dioxide (CO2) from fuel combustion in residential, commercial and institutional sectors per capita",
+    unit="Mt CO2/pc",
+    required_variables={
+        "Emissions|CO2|Energy|Demand|Residential and Commercial",
+        "Population",
+    },  
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="11",
+        is_main=True,
+        indicator_type=IndicatorType.ENDO,
+        target_list=[
+            SdgAbsoluteTarget(2030, 0.2566958, source=TargetReference.SOERGEL_2024, main_target_for_sdg=11),
+            SdgAbsoluteTarget(2050, 0.06370369, source=TargetReference.SOERGEL_2024),
+        ],
+    ),
+)
+def _compute_net_ghg_emissions_(data):
+    return data["Emissions|CO2|Energy|Demand|Residential and Commercial"]/data["Population"]
+
+
+
+
 # @register(
 #     name="Energy Demand",
 #     definition="Total final energy demand",

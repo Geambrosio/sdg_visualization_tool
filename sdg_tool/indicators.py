@@ -1413,22 +1413,58 @@ def _population_risk_hunger(data):
 
 
 @register(
-    name="Gini inequality index",
-    definition="Gini coefficient",
+    name="Gini inequality index (global, population-weighted)",
+    definition="The global, population-weighted average of country-level Gini coefficients",
     unit="index",
-    required_variables={"Inequality index|Gini"},
+    required_variables={"Inequality index|Gini", "Population"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="10",
         is_main=True,
         indicator_type=IndicatorType.EXO,
         target_list=[
-            SdgAbsoluteTarget( 2030, 26, source=TargetReference.UN_2024, main_target_for_sdg=10),
+            SdgRelativeTarget(2015, 2030, 1, source=TargetReference.UN_2024, main_target_for_sdg=10),
         ],
     ),
 )
-def _gini(data):
+def _gini_pop_wei(data):
+    gini_pop = data["Inequality index|Gini"].drop_sel(Region = "World")*data["Population"].drop_sel(Region = "World")
+    return ((gini_pop).sum("Region")/data["Population"].drop_sel(Region = "World").sum("Region")).expand_dims(Region = ["World"], axis = -1)
+
+
+@register(
+    name="Regional achievement of reduced Gini",
+    definition="Number of regions that reduced Gini inequality index compared to 2015",
+    unit="unitless",
+    required_variables={"Inequality index|Gini"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="10",
+        is_main=False,
+        indicator_type=IndicatorType.EXO,
+        target_list=[
+            SdgAbsoluteTarget(2030, 26, is_max_value=False, source=TargetReference.UN_2024),
+        ],
+    ),
+)
+def _gini_n_countries(data):
     return xr.where(data["Inequality index|Gini"] < data["Inequality index|Gini"].sel(Time=2015, drop=True), 1, 0).drop_sel(Region="World").sum("Region").expand_dims(Region = ["World"], axis = -1)
+
+
+@register(
+    name= "Gini inequality index (regional)",
+    definition="Regional Gini inequality index",
+    unit="index",
+    required_variables={"Inequality index|Gini"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="10",
+        is_main=False,
+        indicator_type=IndicatorType.EXO,
+    ),
+)
+def _gini_n_countries(data):
+    return data["Inequality index|Gini"].drop_sel(Region="World").copy()
 
 
 @register(
@@ -1630,7 +1666,7 @@ def _bii(data):
     name="MSA (plants)",
     definition="Terrestrial Biodiversity for plants - Mean Species Abundance (based on land use, nitrogen deposition and climate change)",
     unit="%",
-    required_variables={"Terrestrial Biodiversity|MSA|Vertebrates"},
+    required_variables={"Terrestrial Biodiversity|MSA|Vertebrates"},  ### NEED TO FIX IMAGE OUTPUT BEFORE FIXING THE VARIABLE READ FOR THIS INDICATOR ####
     sdg_parameters=SdgParameters(
         is_indicator=False,
         number="15.5",
@@ -1645,7 +1681,7 @@ def _bii(data):
     ),
 )
 def _msa(data):
-    return data["Terrestrial Biodiversity|MSA|Vertebrates"].copy()
+    return data["Terrestrial Biodiversity|MSA|Vertebrates"].copy()  ### NEED TO FIX IMAGE OUTPUT BEFORE FIXING THE VARIABLE READ FOR THIS INDICATOR ####
 
 
 @register(

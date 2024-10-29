@@ -1154,21 +1154,21 @@ def _compute_net_ghg_emissions_(data):
 
 
 
-# @register(
-#     name="Energy Demand",
-#     definition="Total final energy demand",
-#     unit="EJ/yr",
-#     required_variables={"Final Energy"},
-#     sdg_parameters=SdgParameters(
-#         is_indicator=False,
-#         number="13",
-#         is_main=False,
-#         is_contextual = True,
-#         indicator_type=IndicatorType.ENDO,
-#     ),
-# )
-# def _compute_energy_demand(data):
-#     return data["Final Energy"].copy()
+@register(
+    name="Energy Demand",
+    definition="Total final energy demand",
+    unit="EJ/yr",
+    required_variables={"Final Energy"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="13",
+        is_main=False,
+        is_contextual = True,
+        indicator_type=IndicatorType.ENDO,
+    ),
+)
+def _compute_energy_demand(data):
+    return data["Final Energy"].copy()
 
 
 @register(

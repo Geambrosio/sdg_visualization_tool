@@ -1111,6 +1111,24 @@ def _compute_net_ghg_emissions_(data):
 
 
 @register(
+    name="Net GHG emissions",
+    definition="Net greenhouse gas emissions",
+    unit="Mt CO2-equiv/yr",
+    required_variables={
+        "Emissions|Kyoto Gases",
+        "Population",
+    },  
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="13",
+        is_main=False,
+        indicator_type=IndicatorType.ENDO,
+    ),
+)
+def _compute_net_ghg_emissions(data):
+    return data["Emissions|Kyoto Gases"].copy()
+
+@register(
     name="Net GHG emissions (per capita)",
     definition="Net greenhouse gas emissions per capita",
     unit="Mt CO2-equiv/yr/pc",
@@ -1120,7 +1138,7 @@ def _compute_net_ghg_emissions_(data):
     },  
     sdg_parameters=SdgParameters(
         is_indicator=False,
-        number="13",
+        number="11",
         is_main=False,
         indicator_type=IndicatorType.ENDO,
     ),

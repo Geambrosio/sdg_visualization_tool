@@ -28,6 +28,13 @@ class TargetReference(str, Enum):
         return self.value
 
 
+class PlanetaryBoundary(str, Enum):
+    PB = "Planetary boundary"
+    PUZ = "Planetary uncertainty zone"
+   
+    def __str__(self) -> str:
+        return self.value
+    
 @dataclass
 class SdgAbsoluteTarget(SdgTargetABC):
     """A dataclass that describes the SDG targets on absolute values."""
@@ -112,6 +119,7 @@ class SdgAbsolutePlanetaryTarget(SdgTargetABC):
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
     main_target_for_sdg: int = ""
+    boundary_description: PlanetaryBoundary = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = xr.zeros_like(indicator) + self.target_goal
@@ -132,6 +140,7 @@ class SdgRelativePlanetaryTarget(SdgTargetABC):
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
     main_target_for_sdg: int = ""
+    boundary_description: PlanetaryBoundary = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = xr.zeros_like(indicator) + (

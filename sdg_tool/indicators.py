@@ -33,6 +33,7 @@ from sdg_tool.targets import (
     SdgRelativeTarget,
     SdgTargetABC,
     TargetReference,
+    PlanetaryBoundary,
 )
 
 if TYPE_CHECKING:
@@ -446,10 +447,10 @@ def _compute_livestock_price_index(data):
         is_planetary_boundary=True,
         target_list=[
             SdgAbsolutePlanetaryTarget(
-                8.01, is_max_value=False, source=TargetReference.VV_SUBMITTED, main_target_for_sdg = 14
+                8.01, is_max_value=False, source=TargetReference.VV_SUBMITTED, main_target_for_sdg = 14, boundary_description=PlanetaryBoundary.PUZ 
             ),
             SdgAbsolutePlanetaryTarget(
-                7.94, is_max_value=False, source=TargetReference.VV_SUBMITTED
+                7.94, is_max_value=False, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PB
             )
         ],
         indicator_type=IndicatorType.ENDO
@@ -514,8 +515,8 @@ def _compute_share_of_forestland(data):
         is_main=False,
         is_planetary_boundary=True,
         target_list=[
-            SdgAbsolutePlanetaryTarget(4500.0, is_max_value=False, source=TargetReference.VV_SUBMITTED),
-            SdgAbsolutePlanetaryTarget(3300.0, is_max_value=False, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(4500.0, is_max_value=False, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PUZ),
+            SdgAbsolutePlanetaryTarget(3300.0, is_max_value=False, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PB),
             SdgRelativeTarget(2020, 2030, 1, is_max_value=False, source=TargetReference.UN_2024),
             SdgRelativeTarget(2015, 2030, 1, is_max_value=False, source=TargetReference.VV_2022),
         ],
@@ -586,8 +587,8 @@ def _compute_non_energy_agri_prod_pc(data):
             is_planetary_boundary=True,
             IndicatorType=IndicatorType.ENDO,
             target_list=[
-                SdgAbsolutePlanetaryTarget(11.0, source=TargetReference.WILLETT_2019),
-                SdgAbsolutePlanetaryTarget(15.0, source=TargetReference.WILLETT_2019),
+                SdgAbsolutePlanetaryTarget(11.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PUZ),
+                SdgAbsolutePlanetaryTarget(15.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PB),
             ],
         ),
         SdgParameters(
@@ -598,8 +599,8 @@ def _compute_non_energy_agri_prod_pc(data):
             is_planetary_boundary=True,
             IndicatorType=IndicatorType.ENDO,
             target_list=[
-                SdgAbsolutePlanetaryTarget(11.0, source=TargetReference.WILLETT_2019),
-                SdgAbsolutePlanetaryTarget(15.0, source=TargetReference.WILLETT_2019),
+                SdgAbsolutePlanetaryTarget(11.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PUZ),
+                SdgAbsolutePlanetaryTarget(15.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PB),
             ],
         )
     ]
@@ -654,10 +655,10 @@ def _compute_agricultural_area_share(data):
             is_planetary_boundary=True,
             indicator_type=IndicatorType.ENDO,
             target_list=[
-                SdgAbsolutePlanetaryTarget(62.0, source=TargetReference.VV_SUBMITTED),
-                SdgAbsolutePlanetaryTarget(82.0, source=TargetReference.VV_SUBMITTED),
-                SdgAbsolutePlanetaryTarget(77.5, source=TargetReference.WILLETT_2019),
-                SdgAbsolutePlanetaryTarget(110.0, source=TargetReference.WILLETT_2019),
+                SdgAbsolutePlanetaryTarget(62.0, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PUZ),
+                SdgAbsolutePlanetaryTarget(82.0, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PB),
+                SdgAbsolutePlanetaryTarget(77.5, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PUZ),
+                SdgAbsolutePlanetaryTarget(110.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PB),
 
             ],
         ),
@@ -669,10 +670,10 @@ def _compute_agricultural_area_share(data):
             is_planetary_boundary=True,
             indicator_type=IndicatorType.ENDO,
             target_list=[
-                SdgAbsolutePlanetaryTarget(62.0, source=TargetReference.VV_SUBMITTED),
-                SdgAbsolutePlanetaryTarget(82.0, source=TargetReference.VV_SUBMITTED),
-                SdgAbsolutePlanetaryTarget(77.5, source=TargetReference.WILLETT_2019),
-                SdgAbsolutePlanetaryTarget(110.0, source=TargetReference.WILLETT_2019),
+                SdgAbsolutePlanetaryTarget(62.0, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PUZ),
+                SdgAbsolutePlanetaryTarget(82.0, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PB),
+                SdgAbsolutePlanetaryTarget(77.5, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PUZ),
+                SdgAbsolutePlanetaryTarget(110.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PB),
 
             ],
         ),
@@ -698,9 +699,9 @@ def _compute_nitrogen_use(data):
             indicator_type=IndicatorType.ENDO,
             target_list=[
                 SdgAbsolutePlanetaryTarget(
-                    1.75, source=TargetReference.UN_2015, main_target_for_sdg=13
+                    1.75, source=TargetReference.UN_2015, main_target_for_sdg=13, boundary_description=PlanetaryBoundary.PB
                 ),
-                SdgAbsolutePlanetaryTarget(1.5, source=TargetReference.UN_2015),
+                SdgAbsolutePlanetaryTarget(1.5, source=TargetReference.UN_2015, boundary_description=PlanetaryBoundary.PUZ),
             ],
         ),
     ],
@@ -723,8 +724,8 @@ def _compute_global_mean_temperature_increase(data):
         is_planetary_boundary=True,
         indicator_type=IndicatorType.ENDO,
         target_list=[
-            SdgAbsolutePlanetaryTarget(4000.0, source=TargetReference.VV_SUBMITTED),
-            SdgAbsolutePlanetaryTarget(6000.0, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(4000.0, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PUZ),
+            SdgAbsolutePlanetaryTarget(6000.0, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PB),
         ],
     ),
 )
@@ -745,8 +746,8 @@ def _compute_water_withdrawal(data):
         is_main=False,
         is_planetary_boundary=True,
         target_list=[
-            SdgAbsolutePlanetaryTarget(1000.0, source=TargetReference.WILLETT_2019),
-            SdgAbsolutePlanetaryTarget(4000.0, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(1000.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PUZ),
+            SdgAbsolutePlanetaryTarget(4000.0, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PB),
         ],
     ),
 )
@@ -1020,8 +1021,9 @@ def _compute_share_of_urban_population(data):
     required_variables={"GDP|PPP"},
     sdg_parameters=SdgParameters(
         is_indicator=False,
-        number="12",
+        number="8",
         is_main=False,
+        is_contextual=True,
         indicator_type=IndicatorType.EXO,
     ),
 )
@@ -1332,8 +1334,8 @@ def _share_of_food_waste_per_capita(data):
         is_main=False,
         indicator_type=IndicatorType.ENDO,
         target_list=[
-            SdgAbsolutePlanetaryTarget(1.9, source=TargetReference.VV_SUBMITTED),
-            SdgAbsolutePlanetaryTarget(2.6, source=TargetReference.VV_SUBMITTED),
+            SdgAbsolutePlanetaryTarget(1.9, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PUZ),
+            SdgAbsolutePlanetaryTarget(2.6, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PB),
         ],
     ),
 )
@@ -1433,8 +1435,8 @@ def _gini_pop_wei(data):
 
 
 @register(
-    name="Regional achievement of reduced Gini",
-    definition="Number of regions that reduced Gini inequality index compared to 2015",
+    name="Regional achievement of reduced Gini (global)",
+    definition="Total nvumber of regions that reduced Gini inequality index compared to 2015",
     unit="unitless",
     required_variables={"Inequality index|Gini"},
     sdg_parameters=SdgParameters(
@@ -1463,7 +1465,7 @@ def _gini_n_countries(data):
         indicator_type=IndicatorType.EXO,
     ),
 )
-def _gini_n_countries(data):
+def _gini(data):
     return data["Inequality index|Gini"].drop_sel(Region="World").copy()
 
 
@@ -1519,7 +1521,7 @@ def _child_mortality_indoor_pollution(data):
 
 @register(
     name="Industrial CO2 Emissions intensity (per US$)",
-    definition="Industry and Industrial Processes CO2 emission per unit of value added",
+    definition="Industry and Industrial Processes CO2 emission per unit of GDP PPP",
     unit="Mt CO2/yr/US$",  # double check
     required_variables={
         "Emissions|CO2|Industry and Industrial Processes",
@@ -1674,9 +1676,9 @@ def _bii(data):
         is_planetary_boundary=True,
         indicator_type=IndicatorType.ENDO,
         target_list=[
-            SdgRelativeTarget(2015, 2030, 1, False, source=TargetReference.UN_2024, main_target_for_sdg=15),
-            SdgAbsolutePlanetaryTarget(60, False, source=TargetReference.VV_SUBMITTED),
-            SdgAbsolutePlanetaryTarget(90, False, source=TargetReference.VV_SUBMITTED),
+            SdgRelativePlanetaryTarget(2015, 1, False, source=TargetReference.UN_2024, main_target_for_sdg=15),
+            SdgAbsolutePlanetaryTarget(60, False, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PB),
+            SdgAbsolutePlanetaryTarget(90, False, source=TargetReference.VV_SUBMITTED, boundary_description=PlanetaryBoundary.PUZ),
         ],
     ),
 )
@@ -1922,8 +1924,8 @@ def _share_electricity_hydrogen_industry(data):
         is_planetary_boundary=True,
         indicator_type=IndicatorType.ENDO,
         target_list=[
-            SdgAbsolutePlanetaryTarget(4.7, source=TargetReference.WILLETT_2019),
-            SdgAbsolutePlanetaryTarget(5.4, source=TargetReference.WILLETT_2019),
+            SdgAbsolutePlanetaryTarget(4.7, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PUZ),
+            SdgAbsolutePlanetaryTarget(5.4, source=TargetReference.WILLETT_2019, boundary_description=PlanetaryBoundary.PB),
         ],
     ),
 )

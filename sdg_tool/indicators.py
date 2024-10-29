@@ -1436,7 +1436,7 @@ def _gini_pop_wei(data):
 
 @register(
     name="Regional achievement of reduced Gini (global)",
-    definition="Total nvumber of regions that reduced Gini inequality index compared to 2015",
+    definition="Total number of regions that reduced Gini inequality index compared to 2015",
     unit="unitless",
     required_variables={"Inequality index|Gini"},
     sdg_parameters=SdgParameters(

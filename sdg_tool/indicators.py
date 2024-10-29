@@ -526,32 +526,32 @@ def _compute_forestland(data):
     return data["Land Cover|Forest"].copy()
 
 
-@register(
-    name="Non-Energy Agricultural Production",
-    definition="Total food and feed agricultural production",
-    unit="million t DM/yr",
-    required_variables={
-        "Agricultural Production|Non-Energy",
-    },
-    sdg_parameters=[
-        SdgParameters(
-            is_indicator=False,
-            number="2",
-            is_main=False,
-            is_contextual = True, 
-            indicator_type=IndicatorType.ENDO,
-        ),
-        SdgParameters(
-            is_indicator=False,
-            number="12",
-            is_main=False,
-            is_contextual = True, 
-            indicator_type=IndicatorType.ENDO,
-        ),
-    ],       
-)
-def _compute_non_energy_agricultural_production(data):
-    return data["Agricultural Production|Non-Energy"].copy()
+# @register(
+#     name="Non-Energy Agricultural Production",
+#     definition="Total food and feed agricultural production",
+#     unit="million t DM/yr",
+#     required_variables={
+#         "Agricultural Production|Non-Energy",
+#     },
+#     sdg_parameters=[
+#         SdgParameters(
+#             is_indicator=False,
+#             number="2",
+#             is_main=False,
+#             is_contextual = True, 
+#             indicator_type=IndicatorType.ENDO,
+#         ),
+#         SdgParameters(
+#             is_indicator=False,
+#             number="12",
+#             is_main=False,
+#             is_contextual = True, 
+#             indicator_type=IndicatorType.ENDO,
+#         ),
+#     ],       
+# )
+# def _compute_non_energy_agricultural_production(data):
+#     return data["Agricultural Production|Non-Energy"].copy()
 
 
 @register(
@@ -559,13 +559,22 @@ def _compute_non_energy_agricultural_production(data):
     definition="Food and feed agricultural production per capita",
     unit="million t DM/yr/pc",
     required_variables={"Agricultural Production|Non-Energy", "Population"},
-    sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="2",
-        is_main=False,
-        is_contextual = True, 
-        IndicatorType=IndicatorType.ENDO
-    ),
+    sdg_parameters=[
+        SdgParameters(
+            is_indicator=False,
+            number="2",
+            is_main=False,
+            is_contextual = True, 
+            IndicatorType=IndicatorType.ENDO
+        ),
+        SdgParameters(
+            is_indicator=False,
+            number="12",
+            is_main=False,
+            is_contextual = True, 
+            IndicatorType=IndicatorType.ENDO
+        )
+    ]
 )
 def _compute_non_energy_agri_prod_pc(data):
     return data["Agricultural Production|Non-Energy"] / data["Population"]

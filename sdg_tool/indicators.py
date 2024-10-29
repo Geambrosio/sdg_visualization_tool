@@ -1692,8 +1692,8 @@ def _bii(data):
 
 
 @register(
-    name="MSA (plants)",
-    definition="Terrestrial Biodiversity for plants - Mean Species Abundance (based on land use, nitrogen deposition and climate change)",
+    name="Mean Species Abundance (plants)",
+    definition="Terrestrial Biodiversity for plants - Mean Species Abundance (MSA) based on land use, nitrogen deposition and climate change",
     unit="%",
     required_variables={"Terrestrial Biodiversity|MSA|Vertebrates"},  ### NEED TO FIX IMAGE OUTPUT BEFORE FIXING THE VARIABLE READ FOR THIS INDICATOR ####
     sdg_parameters=SdgParameters(

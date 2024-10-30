@@ -951,30 +951,30 @@ def _share_of_coal_in_energy_mix(data):
 #     )
 
 
-@register(
-    name="Material recycling (plastics)",
-    definition="Recycled plastic",
-    unit="Mt/year",
-    required_variables={"Material recycling|Plastics"},
-    sdg_parameters=[
-        SdgParameters(
-            is_indicator=False,
-            number="11",
-            is_main=False,
-            is_contextual = True,
-            indicator_type=IndicatorType.PART,
-        ),
-        SdgParameters(
-            is_indicator=False,
-            number="12",
-            is_main=False,
-            is_contextual = True,
-            indicator_type=IndicatorType.PART,
-        ),
-    ],
-)
-def _compute_plastics_recycling(data):
-    return data["Material recycling|Plastics"].copy()
+# @register(
+#     name="Material recycling (plastics)",
+#     definition="Recycled plastic",
+#     unit="Mt/year",
+#     required_variables={"Material recycling|Plastics"},
+#     sdg_parameters=[
+#         SdgParameters(
+#             is_indicator=False,
+#             number="11",
+#             is_main=False,
+#             is_contextual = True,
+#             indicator_type=IndicatorType.PART,
+#         ),
+#         SdgParameters(
+#             is_indicator=False,
+#             number="12",
+#             is_main=False,
+#             is_contextual = True,
+#             indicator_type=IndicatorType.PART,
+#         ),
+#     ],
+# )
+# def _compute_plastics_recycling(data):
+#     return data["Material recycling|Plastics"].copy()
 
 
 @register(

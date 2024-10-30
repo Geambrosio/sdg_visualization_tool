@@ -874,9 +874,30 @@ def _compute_gdp_growth_per_capita(data):
     return (data["GDP|PPP"].sel(Region=LEAST_DEV).sum("Region") / data["Population"].sel(Region=LEAST_DEV).sum("Region")).diff("Time", label = "lower").expand_dims(Region=["World"], axis = -1)
 
 
+# @register(
+#     name="Global income convergence (Global GDP Per Capita ratio to OECD)",
+#     definition="Global gross domestic product (GDP) based on purchasing power parity (PPP) per capita ratio to IMAGE regions representing OECD countries - USA, Canada, Mexico, Western and Central Europe, Turkey, Korea Region, Japan and Oceania",
+#     unit="%",
+#     required_variables={"GDP|PPP", "Population"},
+#     sdg_parameters=SdgParameters(
+#         is_indicator=False,
+#         number="8.1.1",
+#         is_main=True,
+#         indicator_type=IndicatorType.EXO,
+#         target_list=[
+#             SdgAbsoluteTarget(2030, 41, False, source=TargetReference.SOERGEL_2021, main_target_for_sdg=8),
+#             SdgAbsoluteTarget(2050, 55, False, source=TargetReference.SOERGEL_2021),
+#             ],
+#     ),
+# )
+# def _compute_income_pc_convergence(data):
+#     OECD = ["USA", "CAN", "MEX", "WEU", "CEU", "TUR", "KOR", "JAP", "OCE"]
+#     return (data["GDP|PPP"] / data["Population"]) / (data["GDP|PPP"].sel(Region=OECD).sum("Region") / data["Population"].sel(Region=OECD).sum("Region")).expand_dims(Region=["World"], axis = -1) * 100  # *100 TO GET PERCENTAGE RESULT
+
+
 @register(
-    name="Global income convergence (Global GDP Per Capita ratio to OECD)",
-    definition="Global gross domestic product (GDP) based on purchasing power parity (PPP) per capita ratio to IMAGE regions representing OECD countries - USA, Canada, Mexico, Western and Central Europe, Turkey, Korea Region, Japan and Oceania",
+    name="Income convergence ratio to OECD",
+    definition="Ratio of gross domestic product purchasing power parity (GDP|PPP) per capita to IMAGE regions representing OECD countries - USA, Canada, Mexico, Western and Central Europe, Turkey, Korea Region, Japan and Oceania",
     unit="%",
     required_variables={"GDP|PPP", "Population"},
     sdg_parameters=SdgParameters(
@@ -892,7 +913,8 @@ def _compute_gdp_growth_per_capita(data):
 )
 def _compute_income_pc_convergence(data):
     OECD = ["USA", "CAN", "MEX", "WEU", "CEU", "TUR", "KOR", "JAP", "OCE"]
-    return (data["GDP|PPP"] / data["Population"]) / (data["GDP|PPP"].sel(Region=OECD).sum("Region") / data["Population"].sel(Region=OECD).sum("Region")).expand_dims(Region=["World"], axis = -1) * 100  # *100 TO GET PERCENTAGE RESULT
+    return (data["GDP|PPP"] / data["Population"]) / (data["GDP|PPP"].sel(Region=OECD).sum("Region") / data["Population"].sel(Region=OECD).sum("Region")) * 100  # *100 TO GET PERCENTAGE RESULT
+
 
 @register(
     name="GDP intensity (per Mt CO2-equiv emission)",
@@ -1099,7 +1121,7 @@ def _compute_energy_demand_public_transport_pc_(data):
 
 @register(
     name="GHG emissions",
-    definition= "Greenhouse gas emissions in carbon dioxide equivalent (CO2-equiv)",
+    definition= "Greenhouse gas (GHG) emissions in carbon dioxide equivalent (CO2-equiv)",
     unit="Mt CO2-equiv/yr",
     required_variables={
         "Emissions|Kyoto Gases"
@@ -1191,7 +1213,7 @@ def _compute_net_ghg_emissions_(data):
         indicator_type=IndicatorType.ENDO,
     ),
 )
-def _compute_energy_demand(data):
+def _compute_renewable_energy_share(data):
     return (data["Primary Energy|Biomass"] + data["Primary Energy|Non-Biomass Renewables"]) / data["Primary Energy"]
 
 
@@ -1228,6 +1250,23 @@ def _compute_energy_demand(data):
 )
 def _compute_energy_demand_pc(data):
     return data["Final Energy"] / data["Population"]
+
+
+@register(
+    name="Industrial Energy Demand (per capita)",
+    definition="Final industrial energy demand per capita",
+    unit="EJ/yr/pc",
+    required_variables={"Final Energy|Industry", "Population"},
+    sdg_parameters=SdgParameters(
+        is_indicator=False,
+        number="9",
+        is_main=False,
+        is_contextual = True,
+        indicator_type=IndicatorType.ENDO,
+    ),
+)
+def _compute_industry_energy_demand_pc(data):
+    return data["Final Energy|Industry"] / data["Population"]
 
 
 @register(
@@ -1347,7 +1386,7 @@ def _share_of_pop_solid_fuels(data):
 
 @register(
     name="Food Waste (per capita)",
-    definition="Amount of food (agriculture and livestock) per capita that is disposed and not consumed",
+    definition="Amount of food (agriculture and livestock) per capita that is disposed and not consumed in kcal per capita",
     unit="kcal/cap/day",
     required_variables={"Food Waste|Per capita"},
     sdg_parameters=[
@@ -1605,8 +1644,8 @@ def _co2_emiss(data):
 
 @register(
     name="Non-CO2 GHG Emissions",
-    definition="Emissions of non-CO2 greenhouse gases (GHG), including CH4, N2O and F-gases",
-    unit="Mt CO2/yr",  
+    definition="Emissions of non-CO2 greenhouse gases (GHG), including CH4, N2O and F-gases in carbon dioxide equivalent (CO2-equiv)",
+    unit="Mt CO2-equiv/yr",  
     required_variables={
         "Emissions|CO2",
         "Emissions|Kyoto Gases"
@@ -1623,7 +1662,7 @@ def _co2_emiss(data):
             ],
     ),
 )
-def _co2_emiss(data):
+def _non_co2_emiss(data):
     return data["Emissions|Kyoto Gases"] - data["Emissions|CO2"]
 
 

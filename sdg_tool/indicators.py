@@ -1179,6 +1179,21 @@ def _compute_net_ghg_emissions_(data):
     return data["Emissions|CO2|Energy|Demand|Residential and Commercial"]/data["Population"]
 
 
+@register(
+    name="Renewable energy consumption (share)",
+    definition="Share of renewable energy in total energy consumption",
+    unit="%",
+    required_variables={"Primary Energy", "Primary Energy|Biomass", "Primary Energy|Non-Biomass Renewables"},
+    sdg_parameters=SdgParameters(
+        is_indicator=True,
+        number="7.2.1",
+        is_main=False,
+        indicator_type=IndicatorType.ENDO,
+    ),
+)
+def _compute_energy_demand(data):
+    return (data["Primary Energy|Biomass"] + data["Primary Energy|Non-Biomass Renewables"]) / data["Primary Energy"]
+
 
 
 @register(

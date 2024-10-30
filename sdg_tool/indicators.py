@@ -1099,7 +1099,7 @@ def _compute_energy_demand_public_transport_pc_(data):
 
 @register(
     name="GHG emissions",
-    definition="Net greenhouse gas emissions in CO2 equivalent",
+    definition= "Greenhouse gas emissions in carbon dioxide equivalent (CO2-equiv)",
     unit="Mt CO2-equiv/yr",
     required_variables={
         "Emissions|Kyoto Gases"
@@ -1119,27 +1119,27 @@ def _compute_net_ghg_emissions_(data):
     return data["Emissions|Kyoto Gases"].copy()
 
 
-@register(
-    name="Net GHG emissions",
-    definition="Net greenhouse gas emissions",
-    unit="Mt CO2-equiv/yr",
-    required_variables={
-        "Emissions|Kyoto Gases",
-        "Population",
-    },  
-    sdg_parameters=SdgParameters(
-        is_indicator=False,
-        number="13",
-        is_main=False,
-        indicator_type=IndicatorType.ENDO,
-    ),
-)
-def _compute_net_ghg_emissions(data):
-    return data["Emissions|Kyoto Gases"].copy()
+# @register(
+#     name="Net GHG emissions",
+#     definition="Net greenhouse gas emissions",
+#     unit="Mt CO2-equiv/yr",
+#     required_variables={
+#         "Emissions|Kyoto Gases",
+#         "Population",
+#     },  
+#     sdg_parameters=SdgParameters(
+#         is_indicator=False,
+#         number="13",
+#         is_main=False,
+#         indicator_type=IndicatorType.ENDO,
+#     ),
+# )
+# def _compute_net_ghg_emissions(data):
+#     return data["Emissions|Kyoto Gases"].copy()
 
 @register(
-    name="Net GHG emissions (per capita)",
-    definition="Net greenhouse gas emissions per capita",
+    name="GHG emissions (per capita)",
+    definition="Greenhouse gas (GHG) emissions in carbon dioxide equivalent (CO2-equiv) per capita",
     unit="Mt CO2-equiv/yr/pc",
     required_variables={
         "Emissions|Kyoto Gases",
@@ -1147,7 +1147,7 @@ def _compute_net_ghg_emissions(data):
     },  
     sdg_parameters=SdgParameters(
         is_indicator=False,
-        number="11",
+        number="13",
         is_main=False,
         indicator_type=IndicatorType.ENDO,
     ),
@@ -1581,8 +1581,8 @@ def _co2_industry_emiss_intensity(data):
 
 
 @register(
-    name="Net CO2 Emissions",
-    definition="CO2 emissions and sink",
+    name="CO2 Emissions",
+    definition="Emissions of carbon dioxide (CO2)",
     unit="Mt CO2/yr",  
     required_variables={
         "Emissions|CO2",
@@ -1604,8 +1604,8 @@ def _co2_emiss(data):
 
 
 @register(
-    name="Net non-CO2 GHG Emissions",
-    definition="Non-CO2 greenhouse gas emissions and sink",
+    name="Non-CO2 GHG Emissions",
+    definition="Emissions of non-CO2 greenhouse gases (GHG), including CH4, N2O and F-gases",
     unit="Mt CO2/yr",  
     required_variables={
         "Emissions|CO2",
@@ -1956,7 +1956,7 @@ def _share_electricity_hydrogen_industry(data):
 
 @register(
     name="CH4 and N2O AFOLU emissions",
-    definition="Net methane and nitrous oxide emissions and sink from agriculture, forestry, and other land use in CO2 equivalent",
+    definition="Methane (CH4) and nitrous oxide (N2O) emissions from agriculture, forestry, and other land use in carbon dioxide equivalent (CO2-equiv)",
     unit="Gt CO2-equiv/yr",
     required_variables={"Emissions|CH4|AFOLU", "Emissions|N2O|AFOLU"},
     sdg_parameters=SdgParameters(

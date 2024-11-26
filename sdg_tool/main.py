@@ -105,6 +105,7 @@ class App(Application):
                         .expand_dims(Indicator=[indicator.name], axis=-1)
                         .expand_dims(Reference=[target.source], axis=-1)  # type:ignore[attr-defined]
                         .expand_dims(main_target_for_sdg=[target.main_target_for_sdg], axis=-1)
+                        .expand_dims(boundary_description=[target.boundary_description], axis=-1)
                         .sdg.to_dataframe()
                     )
                     df.to_csv(

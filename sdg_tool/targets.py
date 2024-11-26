@@ -29,8 +29,11 @@ class TargetReference(str, Enum):
 
 
 class PlanetaryBoundary(str, Enum):
-    PB = "Planetary boundary"
-    PUZ = "Planetary uncertainty zone"
+    PB = "Planetary boundary:"
+    PUZ = "Planetary uncertainty zone:"
+    T2030 = "From 2030:"
+    T2050 = "From 2050:"
+    T2100 = "From 2100:"
    
     def __str__(self) -> str:
         return self.value
@@ -44,6 +47,7 @@ class SdgAbsoluteTarget(SdgTargetABC):
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
     main_target_for_sdg: int = ""
+    boundary_description: PlanetaryBoundary = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = (
@@ -82,6 +86,7 @@ class SdgRelativeTarget(SdgTargetABC):
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
     main_target_for_sdg: int = ""
+    boundary_description: PlanetaryBoundary = ""
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         """

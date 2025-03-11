@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "sdg-tool"
 description = "A set of tools for sdg processing and visualization"
-license = ""
+license = "MIT"
 readme = "README.md"
 repository = "https://github.com/Geambrosio/sdg-visualization-tool"
 authors = [
@@ -111,7 +111,6 @@ source = "vcs"
 version-file = "sdg_tool/_version.py"
 
 [tool.hatch.envs.default]
-installer = "uv"
 description = "Base development environment"
 dependencies = [
     "coverage[toml]",

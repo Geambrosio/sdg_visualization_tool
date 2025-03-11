@@ -76,7 +76,7 @@ class SdgRelativeTarget(SdgTargetABC):
         base_year (int): The base year for the target calculation.
         target_year (int): The target year for the target calculation.
         target_goal (float): The target goal for the target calculation.
-        is_max_value (bool, optional): Flag indicating whether the target is based on the maximum value.
+        is_max_value (bool, optional): Flag indicating whether the target is based on the maximum value. Set to True if values below the target mean target is met.
           i.e., the indicator value is acceptable while below it. Defaults to True.
     """
 

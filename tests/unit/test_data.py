@@ -36,15 +36,11 @@ def test_reporting_tools_backend_entrypoint(csv_fake_data):
             "Region": ["Reg_0", "Reg_1", "Reg_2"],
         }
     )
-    ds_desired["Var_0"] = xr.DataArray(
-        [[[[0.0, 1.0, 2.0]]], [[[6.0, 7.0, 8.0]]]], coords=ds_desired.coords
-    )
+    ds_desired["Var_0"] = xr.DataArray([[[[0.0, 1.0, 2.0]]], [[[6.0, 7.0, 8.0]]]], coords=ds_desired.coords)
     ds_desired["Var_0"].attrs["units"] = "Unit_0"
     ds_desired["Var_0"].attrs["definition"] = None
 
-    ds_desired["Var_1"] = xr.DataArray(
-        [[[[3.0, 4.0, 5.0]]], [[[9.0, 10.0, 11.0]]]], coords=ds_desired.coords
-    )
+    ds_desired["Var_1"] = xr.DataArray([[[[3.0, 4.0, 5.0]]], [[[9.0, 10.0, 11.0]]]], coords=ds_desired.coords)
     ds_desired["Var_1"].attrs["units"] = "Unit_1"
     ds_desired["Var_1"].attrs["definition"] = None
 

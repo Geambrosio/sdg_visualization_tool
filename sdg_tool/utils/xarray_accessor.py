@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from fnmatch import filter as pattern_filter
 from typing import TYPE_CHECKING
-from scipy.integrate import cumulative_trapezoid
 
 import xarray as xr
+from scipy.integrate import cumulative_trapezoid
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -17,9 +17,7 @@ class SdgDataset:
     def __init__(self, data_set: xr.Dataset):
         self._data_set = data_set
 
-    def search_var(
-        self, name: str | None = None, pattern: str | None = None
-    ) -> set[str]:
+    def search_var(self, name: str | None = None, pattern: str | None = None) -> set[str]:
         """Search for variable names (keys) in this dataset.
 
         Parameters
@@ -39,9 +37,7 @@ class SdgDataset:
         """
         result: set[str] = set()
         if name:
-            result.update(
-                key for key in map(str, self._data_set.data_vars) if name in key
-            )
+            result.update(key for key in map(str, self._data_set.data_vars) if name in key)
         if pattern:
             result.update(pattern_filter(self._data_set.data_vars, pattern))
         return result
@@ -70,29 +66,31 @@ class SdgDataArray:
             value=self._data_array.attrs["unit"],
         )
         return df
-    
-    def cumulative_trapezoid(self, dim, initial: float = 0) -> xr.DataArray:
+
+    def cumulative_trapezoid(self, dim, initial: float = 0.0) -> xr.DataArray:
         """Calculate the cumulative trapezoidal integration of the data.
- 
+
         Parameters
         ----------
         dim : str
             Dimension to integrate along
         initial : float, optional
             Value to start the integration from, by default 0
- 
+
         Returns
         -------
         xr.DataArray
             The integrated data
         """
-        return xr.apply_ufunc(
-            cumulative_trapezoid,
-            self._data_array,
-            input_core_dims=[[dim]],
-            output_core_dims=[[dim]],
-            dask="parallelized",
-            output_dtypes=[self._data_array.dtype],
-            kwargs={"x": self._data_array[dim], "axis": -1, "initial": initial},
+        return (
+            xr.apply_ufunc(
+                cumulative_trapezoid,
+                self._data_array,
+                input_core_dims=[[dim]],
+                output_core_dims=[[dim]],
+                dask="parallelized",
+                output_dtypes=[self._data_array.dtype],
+                kwargs={"x": self._data_array[dim], "axis": -1, "initial": 0.0},
+            )
+            + initial
         )
-  

@@ -32,9 +32,7 @@ class App(Application):
     description = "A tool to calculate SDG indicators"
     version = __version__
 
-    input_files = List(
-        TraitPath(is_file=True), help="List of input files (.xlsx)", config=True
-    )
+    input_files = List(TraitPath(is_file=True), help="List of input files (.xlsx)", config=True)
     output_file_prefix = TraitPath(
         Path("sdg_result"),
         help="Prefix for the output files (.indicators.csv, .targets.csv)",
@@ -65,11 +63,10 @@ class App(Application):
 
         include_indicator_header = True
         include_target_header = True
-        with open(
-            indicators_file_path, mode="w", newline=LINETERMINATOR, encoding=ENCODER
-        ) as indicators_file, open(
-            targets_file_path, mode="w", newline=LINETERMINATOR, encoding=ENCODER
-        ) as targets_file:
+        with (
+            open(indicators_file_path, mode="w", newline=LINETERMINATOR, encoding=ENCODER) as indicators_file,
+            open(targets_file_path, mode="w", newline=LINETERMINATOR, encoding=ENCODER) as targets_file,
+        ):
             for indicator in default_indicators.values():
                 missing_variables = indicator.missing_variables(dataset)
                 if missing_variables:
@@ -93,19 +90,23 @@ class App(Application):
                     encoding=ENCODER,
                 )
                 #
-                iter_targets = (
-                    t for p in indicator.sdg_parameters for t in p.target_list
-                )
+                iter_targets = (t for p in indicator.sdg_parameters for t in p.target_list)
                 for target in iter_targets:
                     self.log.debug(f"Calculating {target=}")
                     value = target.calc_target(da.sel(Region="World", drop=True))
                     value.attrs["unit"] = indicator.unit
+                    main_target_for_sdg = (
+                        target.main_target_for_sdg if target.main_target_for_sdg is not None else ""  # type:ignore[attr-defined]
+                    )
+                    boundary_description = (
+                        target.boundary_description if target.boundary_description is not None else ""  # type:ignore[attr-defined]
+                    )
                     df = (
                         value.expand_dims(Project=[self.project_name], axis=0)
                         .expand_dims(Indicator=[indicator.name], axis=-1)
                         .expand_dims(Reference=[target.source], axis=-1)  # type:ignore[attr-defined]
-                        .expand_dims(main_target_for_sdg=[target.main_target_for_sdg], axis=-1)
-                        .expand_dims(boundary_description=[target.boundary_description], axis=-1)
+                        .expand_dims(main_target_for_sdg=[main_target_for_sdg], axis=-1)
+                        .expand_dims(boundary_description=[boundary_description], axis=-1)
                         .sdg.to_dataframe()
                     )
                     df.to_csv(

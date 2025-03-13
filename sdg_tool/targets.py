@@ -34,10 +34,11 @@ class PlanetaryBoundary(str, Enum):
     T2030 = "From 2030:"
     T2050 = "From 2050:"
     T2100 = "From 2100:"
-   
+
     def __str__(self) -> str:
         return self.value
-    
+
+
 @dataclass
 class SdgAbsoluteTarget(SdgTargetABC):
     """A dataclass that describes the SDG targets on absolute values."""
@@ -46,8 +47,8 @@ class SdgAbsoluteTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    main_target_for_sdg: int = ""
-    boundary_description: PlanetaryBoundary = ""
+    main_target_for_sdg: int | None = None
+    boundary_description: PlanetaryBoundary | None = None
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = (
@@ -85,8 +86,8 @@ class SdgRelativeTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    main_target_for_sdg: int = ""
-    boundary_description: PlanetaryBoundary = ""
+    main_target_for_sdg: int | None = None
+    boundary_description: PlanetaryBoundary | None = None
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         """
@@ -123,8 +124,8 @@ class SdgAbsolutePlanetaryTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    main_target_for_sdg: int = ""
-    boundary_description: PlanetaryBoundary = ""
+    main_target_for_sdg: int | None = None
+    boundary_description: PlanetaryBoundary | None = None
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
         result = xr.zeros_like(indicator) + self.target_goal
@@ -144,13 +145,11 @@ class SdgRelativePlanetaryTarget(SdgTargetABC):
     target_goal: float
     is_max_value: bool = True
     source: TargetReference = TargetReference.NOT_DESCRIBED
-    main_target_for_sdg: int = ""
-    boundary_description: PlanetaryBoundary = ""
+    main_target_for_sdg: int | None = None
+    boundary_description: PlanetaryBoundary | None = None
 
     def calc_target(self, indicator: xr.DataArray) -> xr.DataArray:
-        result = xr.zeros_like(indicator) + (
-            indicator.sel(Time=self.base_year, drop=True) * self.target_goal
-        )
+        result = xr.zeros_like(indicator) + (indicator.sel(Time=self.base_year, drop=True) * self.target_goal)
         return result
 
     def __str__(self):

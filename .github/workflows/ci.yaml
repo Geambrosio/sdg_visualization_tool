@@ -1,4 +1,4 @@
-name: ci
+name: CI
 
 on:
   push:
@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/ci.yaml
+      - .pre-commit-config.yaml
       - pyproject.toml
       - tests/**
       - sdg_tool/**
@@ -20,15 +21,19 @@ concurrency:
   group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
   qa:
+    # Static code analysis and linting powered by pre-commit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
       - uses: pre-commit/action@v3.0.1
 
   test:
@@ -37,19 +42,20 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: "pip"
 
       - name: Install Hatch
-        run: python -m pip install hatch
+        uses: pypa/hatch@257e27e51a6a5616ed08a39a408a21c35c9931bc
 
       - name: Run tests
         run: |
@@ -66,12 +72,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
       - name: Install Hatch
-        run: python -m pip install hatch
+        uses: pypa/hatch@257e27e51a6a5616ed08a39a408a21c35c9931bc
       - name: Build package
         run: hatch build
       - uses: actions/upload-artifact@v4
@@ -83,25 +90,26 @@ jobs:
           path: dist/*.whl
           name: built-bdist
 
-  release:
-    needs: build
-    # upload to PyPI on every tag
-    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'Geambrosio/sdg_tool'
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/p/sdg_tool
-    permissions:
-      id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: built-sdist
-          path: dist
-      - uses: actions/download-artifact@v4
-        with:
-          name: built-bdist
-          path: dist
+  # Configure PyPI and uncomment the following block to enable publishing: https://docs.pypi.org/trusted-publishers/adding-a-publisher/
+  # release:
+  #   needs: build
+  #   # upload to PyPI on every tag and ensure it does not run on forks
+  #   if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.pull_request.head.repo.fork
+  #   runs-on: ubuntu-latest
+  #   environment:
+  #     name: pypi
+  #     url: https://pypi.org/p/sdg_tool
+  #   permissions:
+  #     id-token: write # IMPORTANT: this permission is mandatory for trusted publishing
+  #   steps:
+  #     - uses: actions/download-artifact@v4
+  #       with:
+  #         name: built-sdist
+  #         path: dist
+  #     - uses: actions/download-artifact@v4
+  #       with:
+  #         name: built-bdist
+  #         path: dist
 
-      - name: Publish package distributions to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+  #     - name: Publish package distributions to PyPI
+  #       uses: pypa/gh-action-pypi-publish@release/v1

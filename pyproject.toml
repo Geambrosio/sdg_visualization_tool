@@ -7,22 +7,23 @@ name = "sdg-tool"
 description = "A set of tools for sdg processing and visualization"
 license = "MIT"
 readme = "README.md"
-repository = "https://github.com/Geambrosio/sdg-visualization-tool"
+repository = "https://github.com/Geambrosio/sdg_visualization_tool"
 authors = [
     { name = "G. E. Ambrósio", email = "g.e.ambrosio@uu.nl" },
     { name = "F. N. Schuch", email = "me@fschuch.com" },
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 classifiers = [
     "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
 ]
 dynamic = ["version"]
 dependencies = [
@@ -44,9 +45,9 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/Geambrosio/sdg-visualization-tool"
-Changelog = "https://github.com/Geambrosio/sdg-visualization-tool/releases"
-Issues = "https://github.com/Geambrosio/sdg-visualization-tool/issues"
+Repository = "https://github.com/Geambrosio/sdg_visualization_tool"
+Changelog = "https://github.com/Geambrosio/sdg_visualization_tool/releases"
+Issues = "https://github.com/Geambrosio/sdg_visualization_tool/issues"
 
 [project.entry-points."xarray.backends"]
 reporting-tool = "sdg_tool.utils.xarray_engine:ReportingToolsBackendEntrypoint"
@@ -68,6 +69,9 @@ omit = ["sdg_tool/_version.py"]
 precision = 2
 show_missing = true
 exclude_lines = ["no cov", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]
+
+[tool.ruff]
+line-length = 120
 
 [tool.ruff.lint]
 select = [
@@ -97,10 +101,12 @@ convention = "numpy"
 [tool.mypy]
 pretty = true
 ignore_missing_imports = true
+exclude = ["docs/conf.py"]
 
 [tool.codespell]
 ignore-words-list = [
     "Acces", # There is a typo in the base dataset, so we need to ignore this word
+    "OCE",
 ]
 check-filenames = true
 
@@ -113,10 +119,10 @@ version-file = "sdg_tool/_version.py"
 [tool.hatch.envs.default]
 description = "Base development environment"
 dependencies = [
-    "coverage[toml]",
-    "pre-commit",
-    "pytest-cov",
-    "pytest",
+    "coverage[toml]>=7.5.3",
+    "pre-commit>=3.5.0",
+    "pytest-cov>=5.0.0",
+    "pytest>=8.2.2",
     "jupyterlab",
 ]
 
@@ -139,4 +145,4 @@ extra-dependencies = ["pytest-randomly", "pytest-rerunfailures", "pytest-xdist"]
 extended = "test -n auto --reruns 7 --reruns-delay 1 {args}"
 
 [[tool.hatch.envs.test.matrix]]
-python = ["3.8", "3.9", "3.10", "3.11", "3.12"]
+python = ["3.9", "3.10", "3.11", "3.12", "3.13"]

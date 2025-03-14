@@ -4,12 +4,9 @@
 
 ### Installation and execution
 
-- Clone the repository:
+- Clone the repository and access the folder:
 
   git clone <https://github.com/Geambrosio/sdg_visualization_tool>
-
-- Get into the folder:
-
   cd sdg_visualization_tool
 
 - Create the environment (based on pyproject.toml):

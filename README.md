@@ -1,6 +1,8 @@
-# SDG Visualization Tool
+# SDG Tool
 
 ## Quick Start - Recommended
+
+### Installation and execution
 
 - Clone the repository:
 
@@ -23,9 +25,15 @@
   conda install git pip
   pip install git+https://github.com/Geambrosio/sdg_visualization_tool.git
 
-- Run the application (EXAMPLE):
+- Run the application to calculate SDG indicators (EXAMPLE):
 
   sdg -i input/SSPs/SSP1.xlsx -i input/SSPs/SSP2.xlsx -o SSPs -p SSPs
+
+- Install Jupyter Lab to access SDG tool functionalities from docs/example.ipynb
+  
+  conda install -c conda-forge jupyterlab
+  jupyter lab
+
 
 ## Quick Start - Alternatives
 

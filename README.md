@@ -1,6 +1,33 @@
 # SDG Visualization Tool
 
-## Quick Start
+## Quick Start - Recommended
+
+- Clone the repository:
+
+  git clone <https://github.com/Geambrosio/sdg_visualization_tool>
+
+- Get into the folder:
+
+  cd sdg_visualization_tool
+
+- Create the environment (based on pyproject.toml):
+
+  conda create --name sdg_tool_env
+
+- Activate the environment
+
+  conda activate sdg_tool_env
+
+- Install the application in the environment (you might need to authenticate your GitHub account)
+  
+  conda install git pip
+  pip install git+https://github.com/Geambrosio/sdg_visualization_tool.git
+
+- Run the application (EXAMPLE):
+
+  sdg -i input/SSPs/SSP1.xlsx -i input/SSPs/SSP2.xlsx -o SSPs -p SSPs
+
+## Quick Start - Alternatives
 
 ### Installation
 
